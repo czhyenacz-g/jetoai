@@ -10,6 +10,8 @@ import { AiDetectorExample } from "./components/AiDetectorExample";
 import { FactCheckSection } from "./components/FactCheckSection";
 import { FAQ } from "./components/FAQ";
 import { AffiliateBanner } from "./components/AffiliateBanner";
+import RonsoftBanner from "./components/RonsoftBanner";
+import { isRonsoftCampaignActive } from "./config/ronsoft-campaign";
 
 export default function Home() {
   return (
@@ -86,7 +88,8 @@ export default function Home() {
 
         <div className="px-4 py-10">
           <div className="mx-auto max-w-3xl">
-            <AffiliateBanner id="dyson" />
+            {/* Slot před patičkou: po dobu kampaně Ronsoft místo Dysonu. */}
+            {isRonsoftCampaignActive() ? <RonsoftBanner tone="light" /> : <AffiliateBanner id="dyson" />}
           </div>
         </div>
       </main>
