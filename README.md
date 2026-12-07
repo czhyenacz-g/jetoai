@@ -67,6 +67,7 @@ npm run seo:audit https://jetoai.cz
 - [Roadmapa](docs/ROADMAP.md)
 - [Finalizační audit](docs/FINAL_AUDIT.md)
 - [Ruční kroky](docs/MANUAL_STEPS.md)
+- [Aktivace prvního tvůrce](docs/ACTIVATION.md)
 - [Rate limiting](docs/RATE_LIMITING.md)
 - [UCA rozšíření](docs/UCA_EXTENSIONS.md)
 - [HTML hosting](docs/HTML_HOSTING.md)

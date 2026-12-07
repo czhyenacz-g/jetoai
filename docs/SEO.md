@@ -25,6 +25,7 @@ slovo. Příklad: „pavouk turnaje pro 8–32 hráčů“ místo „AI turnajov
 | `/kategorie/[slug]` | 4 kategorie | ano, pokud nejsou prázdné |
 | `/tvurci/[slug]` | veřejný profil | ano při ≥ 2 výtvorech |
 | `/navody`, `/navody/[slug]` | 12 návodů | ano |
+| `/chatgpt` | SEO landing page pro tvůrce z ChatGPT | ano |
 | `/jak-to-funguje`, `/app-standard` | důvěra a specifikace | ano |
 | `/ai-detektivka` + legacy stránky | kritické myšlení | ano |
 | `/pridat` | formulář pro tvůrce | ano (obsahový, ne thin) |

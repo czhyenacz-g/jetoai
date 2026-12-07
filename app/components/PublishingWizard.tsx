@@ -545,7 +545,7 @@ export function PublishingWizard({
             {errors.tagline && <p className="mt-1.5 text-xs font-semibold text-rose-300">{errors.tagline}</p>}
           </div>
           <p className="mt-5 text-xs leading-relaxed text-muted">
-            Nevíš, jak začít? <Link href="/navody/vytvorit-aplikaci-v-chatgpt" className="text-accent underline underline-offset-4">Jak vytvořit aplikaci v ChatGPT</Link>
+            Nevíš, jak začít? <Link href="/chatgpt" className="text-accent underline underline-offset-4">Vytvořit hru v ChatGPT</Link>
           </p>
         </section>
       )}
@@ -630,6 +630,7 @@ export function PublishingWizard({
               )}
               <div className="mt-3 flex flex-wrap gap-2">
                 <Link href="/navody/exportovat-html" className="text-accent underline underline-offset-4">Jak exportovat HTML</Link>
+                <Link href="/chatgpt" className="text-accent underline underline-offset-4">ChatGPT návod</Link>
                 <Link href="/app-standard" className="text-accent underline underline-offset-4">App Standard</Link>
               </div>
               <div className="mt-4"><CopyText text={EXPORT_PROMPT} label="Kopírovat exportní prompt" className="btn-ghost text-xs" /></div>

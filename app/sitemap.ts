@@ -8,6 +8,7 @@ const STATIC_PAGES: { path: string; priority: number; changeFrequency: "daily" |
   { path: "/", priority: 1, changeFrequency: "daily" },
   { path: "/aplikace", priority: 0.9, changeFrequency: "daily" },
   { path: "/navody", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/chatgpt", priority: 0.8, changeFrequency: "monthly" },
   { path: "/jak-to-funguje", priority: 0.7, changeFrequency: "monthly" },
   { path: "/app-standard", priority: 0.6, changeFrequency: "monthly" },
   { path: "/ai-detektivka", priority: 0.8, changeFrequency: "monthly" },
