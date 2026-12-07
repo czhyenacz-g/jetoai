@@ -31,7 +31,7 @@ Ověřeno headless Chromiem přímo na produkci:
 
 ## 3. Google OAuth
 
-- Na stroji **není** žádný Google OAuth klient.
+- Klientská implementace Google OAuth je hotová a vypnutá; na stroji **není** žádný Google OAuth klient.
 - Neon Auth v ostatních projektech je ve stavu „provisioning“, není použitelný.
 - Sdílení cizího OAuth klienta nedoporučujeme: jiný consent screen, redirect
   URI a secret; vyšší dopad úniku.
@@ -128,7 +128,7 @@ Ověřeno headless Chromiem přímo na produkci:
 ## 13. Co zůstává ručně
 
 1. Vytvořit Cloudflare Turnstile widget a nastavit oba klíče.
-2. Vytvořit Google OAuth klienta a implementovat účty podle dokumentace.
+2. Vytvořit Google OAuth klienta a ověřit hotové účty podle dokumentace.
 3. Ověřit Google Search Console a Seznam, odeslat sitemapu.
 4. Zkontrolovat spending limit Vercel Pro před prvním příjmem.
 6. Ověřit doručení notifikačního e-mailu a nastavit příjemce.

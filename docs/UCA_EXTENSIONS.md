@@ -25,17 +25,17 @@ co potřebuje současná etapa JeToAI.cz, a navrhnout zbytek univerzálně.
 
 | # | Oblast | Stav v UCA | Co chybí | Pro JeToAI teď |
 |---|---|---|---|---|
-| 1 | Profily a identity | Není. `users` je jen pro Filament adminy. | `identities`/`profiles`, provider + `sub`, veřejný profil, blokace | Není potřeba, dokud nejsou účty. Navrhnout před Google OAuth. |
-| 2 | Record-level ACL | Není. Autorizace jen projekt + token. | owner key / ACL tabulka, kontrola u recordů a médií | Není potřeba při jednom serverovém tokenu. Nutné s účty. |
+| 1 | Profily a identity | **Implementováno minimálně** — `identities`, `profiles`, provider+sub. | blokace identity, avatar upload, handle | Použito JeToAI OAuth. |
+| 2 | Record-level ACL | **Implementováno** — `owner_identity_id`, `record_shares` view/edit, media kontrola. | správa share v adminu/API | Používá JeToAI; cizí data 404. |
 | 3 | Centrální rate limiting | **Částečně ano** — DB cache, per token/IP, per route; media limity per projekt. | Per-user limity, správa limitů v adminu, jednotný error formát | Stačí. JeToAI má navíc vlastní gate a stropy front. |
 | 4 | Publikační a kapacitní kvóty | Není obecná kvóta. | Atomické countery, kvóty per projekt/uživatel, perioda | JeToAI řeší ledgerem v UCA. Obecná kvóta až při více klientech. |
-| 5 | Karanténa médií | Privátní média a skupiny existují, ale upload do veřejné kolekce je hned veřejný. | Karanténní stav, skenování, výchozí private pro vybrané kolekce | Obrázky jsou veřejné prezentace, ne citlivá data. Zdokumentováno. |
-| 6 | Média až po schválení | `media:publish` umí veřejný derivát, ale derivát nemá `record_id` a není automatika při schválení. | Auto-publish při approve, vazba derivátu na record, admin akce | Odloženo. Před citlivými médii nutné doplnit. |
-| 7 | Schvalovací proces | Stavy pending/approved/rejected, auto_approve, AI moderace, Filament. | Stavy „vyžaduje úpravu / pozastaveno / archivováno“, historie rozhodnutí | Pro první provoz stačí. Doplnit při větším objemu. |
+| 5 | Karanténa médií | **Implementováno** — `media_private_until_approved`, private upload, signed admin preview. | skenování/AV, kvóty | Použito u JeToAI `apps`. |
+| 6 | Média až po schválení | **Implementováno** — observer publikuje při approve, skrývá při reject/pending/delete. | ruční publish UI | Derivát má `record_id` a roli. |
+| 7 | Schvalovací proces | Stavy draft/pending/approved/rejected, auto_approve, AI, Filament. | „vyžaduje úpravu / pozastaveno“, historie | Pro první provoz stačí. |
 | 8 | E-mailové notifikace | Mail a queue existují, ale jen pro vybrané moduly (kandidáti, profile access). | Generická notifikace/outbox pro records a média | JeToAI posílá přes Resend z Next.js. UCA outbox je kandidát na univerzální řešení. |
 | 9 | Obchodní poptávky | Generické records (kolekce `interests`). | Dedikovaný stavový workflow a notifikace | Současné řešení stačí. Nedělat obecný CRM. |
 | 10 | Audit důležitých operací | Částečně: moderace, automation reports, AI requesty. | Obecný `audit_events` pro změny recordů, statusů a médií | Užitečné pro moderaci; není blokující. |
-| 11 | Spotřeba úložiště | `media.size_bytes` a metadata; agregace není. | Report/limit per projekt, UI | Není blokující. Doplnit před větším objemem. |
+| 11 | Spotřeba úložiště | `media.size_bytes`; retenční command; agregace není. | report/limit per projekt | Není blokující. |
 | 12 | Data aplikací | Records jsou generický JSON, bez ACL a bez runtime API. | Memory API, namespace, ACL, kvóty | Záměrně neimplementovat. Patří do roadmapy. |
 
 ## Co doporučuji doplnit jako první (až po Turnstile)
@@ -66,14 +66,7 @@ Pořadí podle přínosu pro JeToAI i ostatní projekty:
 
 ## Závěr pro tuto etapu
 
-Současná etapa **nepotřebuje změnu kódu UCA**. Vystačí:
-
-- projektová izolace,
-- minimální token,
-- privátní kolekce `interests` a `publication_ledger`,
-- UCA rate limiting,
-- ruční moderace ve Filamentu.
-
-První skutečná investice do UCA má být **identity + record ACL** při
-zapnutí účtů. Tím se UCA posune z generického content API na platformu
-použitelnou pro všechny vlastní projekty.
+Tato etapa už UCA rozšířila: **identity, profily, record ACL, drafty,
+karanténa médií a publish on approval**. Je to obecné a zpětně kompatibilní;
+JeToAI je první klient. Další priority jsou blokace identity, audit log a
+generické notifikace/outbox.
