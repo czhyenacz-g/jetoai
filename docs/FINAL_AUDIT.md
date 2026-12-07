@@ -1,6 +1,11 @@
 # Finalizační revize — 7. 12. 2026
 
-Produkce: `https://jetoai.cz`, výchozí commit před revizí `9b0cfdf`.
+Produkce: `https://jetoai.cz`. Výchozí commit před revizí `9b0cfdf`,
+výsledný commit `9e36ae5` (Vercel deployment Ready).
+
+Stav po revizi: veřejné nahrávání je bezpečnostně zavřené do dodání
+Turnstile klíčů; čtení katalogu, témata, notifikace a evidence publikací
+jsou funkční.
 
 ## 1. Produkční verze a témata
 

@@ -10,7 +10,7 @@ v důvěryhodném kontextu JeToAI.cz.
 | Uživatelský HTML ukradne session | Převzetí účtu | sandbox bez `allow-same-origin`, vlastní doména (plán) |
 | XSS v popisu aplikace | Krádež dat návštěvníka | React escaping, žádné `dangerouslySetInnerHTML` pro uživatelský text |
 | Škodlivý soubor vydávaný za obrázek | XSS / malware | magické bajty, UCA finfo + dekódování + re-encode |
-| Spam a boti ve formuláři | Zneužití, náklady | honeypot, rate limit, Turnstile (volitelně) |
+| Spam a boti ve formuláři | Zneužití, náklady | honeypot, rate limit, Turnstile (povinné pro upload) |
 | SSRF přes ověřování URL | Přístup k interní síti | URL se nikdy nenačítá serverem, jen syntaktická validace |
 | Přetížení UCA | Výpadek | limity velikostí, throttle, rate limit, fronta |
 | Obcházení moderace | Závadný obsah | `pending` vynucené UCA, ruční schválení |
@@ -130,6 +130,6 @@ Plán:
 - Rate limit je per instance, ne globální.
 - UCA nemá record-level ACL; server musí filtrovat podle vlastníka. Dnes
   uživatelské účty neexistují, takže riziko je nižší.
-- Bez Turnstile klíčů je ochrana formulářů jen honeypot + rate limit.
+- Bez Turnstile klíčů je veřejné nahrávání zavřené; poptávky chrání honeypot, per-IP limit a strop fronty.
 - UCA média jsou ve výchozím nastavení veřejná; privátní jsou jen kolekce
   s `visibility=private` (interests).
