@@ -2,6 +2,10 @@
 
 ## Tok
 
+Veřejný vstup je šestikrokový průvodce na `/pridat` — detail v
+[PUBLISHING_WIZARD.md](PUBLISHING_WIZARD.md). Serverové API a moderace
+zůstávají stejné.
+
 1. Tvůrce odešle formulář na `/pridat`.
 2. Server validuje vstup a skutečný formát obrázků.
 3. V UCA vznikne záznam ve stavu `pending` a nahrají se média.

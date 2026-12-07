@@ -17,7 +17,7 @@ function Logo() {
         JeTo<span className="text-gradient">AI</span>
         <span className="text-muted">.cz</span>
       </span>
-      <span className="hidden rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-accent xl:inline">
+      <span className="hidden whitespace-nowrap rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-accent 2xl:inline">
         katalog
       </span>
     </Link>
@@ -50,10 +50,10 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-bg">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
         <Logo />
 
-        <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="Hlavní navigace">
+        <nav className="ml-2 hidden items-center gap-0.5 lg:flex" aria-label="Hlavní navigace">
           {NAV_LINKS.map((link) => {
             const active = pathname.startsWith(link.href);
             return (
@@ -61,7 +61,7 @@ export function SiteHeader() {
                 key={link.href}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+                className={`whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors ${
                   active
                     ? "bg-accent/15 text-ink"
                     : "text-muted hover:bg-white/5 hover:text-ink"
@@ -89,7 +89,7 @@ export function SiteHeader() {
           <div className="hidden md:block">
             <ThemeSwitcher />
           </div>
-          <Link href="/pridat" className="btn-primary hidden !px-4 !py-2 text-sm sm:inline-flex">
+          <Link href="/pridat" className="btn-primary hidden whitespace-nowrap !px-4 !py-2 text-sm sm:inline-flex">
             <span aria-hidden="true">＋</span> Přidat výtvor
           </Link>
           <button

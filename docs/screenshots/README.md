@@ -27,3 +27,18 @@ Pořízeno 7. 12. 2026 headless Chromiem na produkci `https://jetoai.cz`
 Chybí screenshot administrátorské moderace: UCA Filament admin vyžaduje
 přihlašovací údaje, které v době implementace nebyly v session k dispozici.
 Moderace je popsaná v `docs/PUBLISHING.md`.
+
+## Průvodce publikováním (`/pridat`)
+
+| Soubor | Obrazovka |
+|---|---|
+| `wizard-1-desktop.webp` / `wizard-1-mobile.webp` | krok 1 – Co jsi vytvořil? |
+| `wizard-2-desktop.webp` / `wizard-2-mobile.webp` | krok 2 – Přihlášení |
+| `wizard-3-desktop.webp` / `wizard-3-mobile.webp` | krok 3 – Kde běží |
+| `wizard-4-desktop.webp` / `wizard-4-mobile.webp` | krok 4 – Obrázky a video |
+| `wizard-5-desktop.webp` / `wizard-5-mobile.webp` | krok 5 – Kategorie a popis |
+| `wizard-6-desktop.webp` / `wizard-6-mobile.webp` | krok 6 – Náhled a odeslání |
+
+Screenshoty vznikly lokálně se simulovanou přihlášenou identitou, aby byly
+vidět i kroky za přihlášením. Produkčně jsou tyto kroky dostupné až po
+dodání Google OAuth credentials.

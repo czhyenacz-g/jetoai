@@ -56,6 +56,7 @@ npm run seo:audit https://jetoai.cz
 - [Bezpečnost](docs/SECURITY.md)
 - [SEO](docs/SEO.md)
 - [Publikování](docs/PUBLISHING.md)
+- [Publikační průvodce](docs/PUBLISHING_WIZARD.md)
 - [App Standard](docs/APP_STANDARD.md)
 - [Monetizace](docs/MONETIZATION.md)
 - [Provoz](docs/OPERATIONS.md)

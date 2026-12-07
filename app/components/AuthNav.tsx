@@ -72,10 +72,13 @@ export function AuthNav({ mobile = false }: { mobile?: boolean }) {
 
   return (
     <div className="hidden items-center gap-1 sm:flex">
-      <Link href="/moje" className="rounded-lg px-2.5 py-2 text-sm font-semibold text-muted hover:text-ink">
+      <Link href="/moje" className="hidden max-w-[90px] truncate whitespace-nowrap rounded-lg px-2 py-2 text-sm font-semibold text-muted hover:text-ink xl:block">
         {name}
       </Link>
-      <button type="button" onClick={logout} disabled={busy} className="rounded-lg px-2 py-2 text-xs font-semibold text-muted hover:text-ink">
+      <Link href="/moje" className="rounded-lg px-2 py-2 text-sm font-semibold text-muted hover:text-ink xl:hidden">
+        Moje
+      </Link>
+      <button type="button" onClick={logout} disabled={busy} className="whitespace-nowrap rounded-lg px-2 py-2 text-xs font-semibold text-muted hover:text-ink">
         Odhlásit
       </button>
     </div>

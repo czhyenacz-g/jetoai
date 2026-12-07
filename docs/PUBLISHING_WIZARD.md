@@ -1,0 +1,53 @@
+# Publikační průvodce `/pridat`
+
+Šestikrokový wizard, který má snížit bariéru publikování. Vždy zobrazuje jen
+aktuální krok; serverové API, UCA integrace, validace, karanténa médií a
+moderace zůstávají beze změny.
+
+## Kroky
+
+1. **Nápad** — typ, název, krátký popis. Bez přihlášení.
+2. **Přihlášení** — Google OAuth. Přeskočí se, pokud je uživatel přihlášený.
+   Teprve tady se zobrazí výhody účtu.
+3. **Aplikace** — externí https URL, nebo HTML soubor (připravujeme).
+4. **Prezentace** — hlavní obrázek, až 3 screenshoty, GIF, YouTube video.
+5. **Detaily** — kategorie, AI nástroje, popis, návod, štítky, zájem o prodej.
+6. **Náhled** — katalogová karta, práva, pravidla, souhlas, odeslání.
+
+## Chování
+
+- Každý krok validuje jen svá pole; finální serverová validace je stejná
+  jako dřív (`/api/submissions`).
+- Textový koncept se automaticky ukládá do `localStorage`
+  (`jetoai-publish-wizard-v1`). Soubory se do localStorage neukládají.
+- Před OAuth se koncept uloží; po návratu na `/pridat?krok=3` se obnoví.
+- Pokud jsou účty vypnuté, krok 2 vysvětlí, že přihlášení není dostupné,
+  a nejde pokračovat. Nevzniká falešné ani obejité přihlášení.
+- Pokud je zavřený submission gate (chybí Turnstile nebo auth), průvodce
+  lze projít, ale odeslání je zakázané.
+- HTML varianta je viditelná a zobrazí exportní prompt, ale je označená
+  jako připravovaná; server ji stále nepřijímá.
+- Turnstile widget je na posledním kroku, pokud je nakonfigurovaný.
+- Analytika posílá jen anonymizované `publish_wizard_step` s číslem kroku;
+  nikdy obsah polí ani soubory.
+
+## Přístupnost a UX
+
+- Progress bar s `role="progressbar"` a aktuálním krokem.
+- Zpět na předchozí krok, klávesnicové ovládání, labely a fieldsetů.
+- Plynulé přechody respektují `prefers-reduced-motion`.
+- Žádná modální okna; vše v toku stránky.
+- Mobilní rozvržení jednoho sloupce.
+
+## Obrázky
+
+Viz `docs/screenshots/wizard-1-desktop.webp` až `wizard-6-mobile.webp`.
+Screenshoty kroků 3–6 vznikly lokálně se simulovanou přihlášenou identitou,
+protože produkce zatím nemá Google OAuth credentials.
+
+## Co zůstává
+
+- Reálné Google OAuth credentials a Turnstile klíče.
+- Serverové koncepty s médii (aktuálně textový koncept v prohlížeči +
+  samostatný `/moje/koncept`).
+- HTML hosting na samostatné doméně.
