@@ -18,6 +18,11 @@ Pořízeno 7. 12. 2026 headless Chromiem na produkci `https://jetoai.cz`
 | `11-navod.webp` | návod na export HTML |
 | `12-app-standard.webp` | JeToAI App Standard |
 | `13-ai-detektivka.webp` | AI detektivka |
+| `14-final-home-neon-purple.webp` | finální produkce, Neon Purple |
+| `15-final-home-cyber-green.webp` | finální produkce, Cyber Green |
+| `16-final-home-neon-fire.webp` | finální produkce, Neon Fire |
+| `17-final-mobile-menu.webp` | finální mobilní menu |
+| `18-final-pridat-closed.webp` | zavřené nahrávání do Turnstile |
 
 Chybí screenshot administrátorské moderace: UCA Filament admin vyžaduje
 přihlašovací údaje, které v době implementace nebyly v session k dispozici.
