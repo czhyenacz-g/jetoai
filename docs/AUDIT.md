@@ -48,9 +48,10 @@ Produkční HowToFish jsme nezměnili.
   - `apps` — veřejná, `auto_approve = false`, příspěvky čekají na ruční schválení.
   - `interests` — privátní, obchodní poptávky.
   - `publication_ledger` — privátní, evidence publikací (auto-approve).
-- Token `jetoai-web-minimal` se scopes `records:read`, `records:create`,
-  `media:upload` (plain hodnota je pouze v `.env.local` a ve Vercel env,
-  nikdy v repozitáři). Starý širší token byl revokován.
+- Token `jetoai-web-identity` se scopes `records:read/create/update/delete`,
+  `media:upload/read/sign`, `identities:manage`, `profiles:read/manage`,
+  `users:act` (plain hodnota je pouze v `.env.local` a ve Vercel env).
+  Starší tokeny byly revokovány.
 - Ověřené chování: `POST record` vždy `pending`, upload média vrací
   `public_url`, média se re-encodují do WebP a zbavují metadat, limity
   requestu 10 MB, obrázek 8 MB / max. 2560 px.

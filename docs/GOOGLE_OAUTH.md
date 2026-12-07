@@ -1,9 +1,10 @@
 # Google OAuth — přesný postup zprovoznění
 
-Stav k 7. 12. 2026: **účty nejsou implementované ani zapnuté.** Na stroji
-není žádný Google OAuth klient a v ostatních projektech žádný použitelný
-Google client také není (Neon Auth je ve stavu „provisioning“). Níže je
-postup, kterým se účty bezpečně zapnou.
+Stav k 7. 12. 2026: **klientská část OAuth je implementovaná, ale vypnutá.**
+Na stroji není žádný Google OAuth klient a v ostatních projektech žádný
+použitelný Google client také není (Neon Auth je ve stavu „provisioning“).
+Kód se aktivuje nastavením credentials a `NEXT_PUBLIC_ACCOUNTS_ENABLED=true`.
+Níže je postup a co je hotové.
 
 ## 1. Proč nesdílet existujícího klienta
 
@@ -55,44 +56,35 @@ openssl rand -base64 48
 
 `NEXT_PUBLIC_ACCOUNTS_ENABLED` zapínej až po implementaci a otestování.
 
-## 4. Co implementovat v kódu
+## 4. Co je v kódu hotové
 
-Aktuální kód má jen feature flag a texty. Pro funkční účty je potřeba:
+- `/api/auth/google/login` se state + PKCE,
+- `/api/auth/google/callback` s výměnou kódu, userinfo, `email_verified` a
+  serverovým upsertem identity v UCA,
+- HMAC session cookie (`jetoai_session`, httpOnly, secure, SameSite=Lax),
+- `/api/auth/me`, `/api/auth/logout`, `/prihlaseni`,
+- `/moje`, `/moje/koncept`, `/moje/[id]/upravit`, `/moje/profil`,
+- serverové akce pro uložení, odeslání a smazání vlastního výtvoru,
+- UCA identity/profil a record ACL.
 
-1. `GET /api/auth/google/login`
-   - vygeneruje `state` a PKCE `code_verifier`,
-   - uloží je do krátkodobé `httpOnly` cookie,
-   - přesměruje na `https://accounts.google.com/o/oauth2/v2/auth` se scopes
-     `openid email profile`, `response_type=code`, `prompt=select_account`.
-2. `GET /api/auth/google/callback`
-   - ověří `state` a vymění `code` za tokeny,
-   - ověří ID token (`iss`, `aud`, `exp`, `nonce`) nebo zavolá userinfo,
-   - vyžaduje `email_verified === true`,
-   - jako stabilní identitu použije **`sub`**, ne e-mail,
-   - vytvoří HMAC session cookie (`httpOnly`, `secure`, `SameSite=Lax`,
-     expirace 30 dní).
-3. `POST /api/auth/logout` smaže cookie.
-4. `lib/auth/session.ts` — HMAC-SHA256, `timingSafeEqual`, expirace.
-5. `lib/auth/current-user.ts` — serverové čtení session; nikdy identita
-   z `formData`.
-6. Uložení uživatelů:
-   - nová privátní UCA kolekce `users` (nebo vlastní DB),
-   - `userKey = "google:" + sub`,
-   - profil: přezdívka, bio, avatar (volitelně), `is_blocked`.
-7. Napojení na publikování:
-   - `publicationUserKey` nahradit `google:<sub>` místo e-mailového hashe,
-   - formulář vyžaduje přihlášení, e-mail se bere ze session,
-   - `Moje výtvory` filtruje podle `userKey`, ne podle e-mailu.
-8. Ochrana:
-   - `state` + PKCE proti CSRF,
-   - whitelist `returnTo` (žádný open redirect),
-   - rate limit na login,
-   - blokace uživatelů,
-   - session secret jen server-side.
+Co zbývá pouze dodat: credentials a zapnout flag. Implementace používá
+UCA `identities` a `profiles`, ne vlastní tabulku uživatelů.
+
+Důležité vazby:
+
+- `sub` z Google userinfo je `provider_user_id`; nikdy se nemění.
+- UCA upsert vrací UUID identity; to je `sub` v podepsané session.
+- Server posílá `X-UCA-Identity` jen s tokenem, který má `users:act`.
+- `publicationUserKeyFromIdentity(uuid)` nahrazuje e-mailový hash.
+- Formulář bere e-mail a jméno ze serverové session, ne z klienta.
+- `Moje výtvory` používají UCA record ACL, ne filtr nad e-mailem.
+
+Zbývající volitelné rozšíření: pole `is_blocked` pro okamžitou blokaci
+identity. Rate limit na login endpoint je hotový (10 pokusů / 10 min / IP).
 
 ## 5. Testovací postup
 
-1. Otevři `/prihlaseni` (až vznikne) v anonymním okně.
+1. Otevři `/prihlaseni` v anonymním okně.
 2. Přihlas se testovacím Google účtem.
 3. Ověř cookie `HttpOnly`, `Secure`, `SameSite=Lax`.
 4. Ověř, že uživatel nemůže editovat cizí výtvor (změň ID v requestu).

@@ -115,15 +115,22 @@ brání obcházení limitu smazáním výtvoru. Data:
 - Uživatel je zatím identifikovaný hashem e-mailu; po aktivaci účtů se
   použije stabilní Google `sub`. E-mail se do ledgeru neukládá.
 
-Token pro web má jen `records:read`, `records:create`, `media:upload`.
+Token pro web má `records:read/create/update/delete`, `media:upload/read/sign`, `identities:manage`, `profiles:read/manage` a `users:act`; nemůže moderovat ani publishovat média.
 Nemůže mazat, moderovat ani publikovat média.
 
 ## Veřejnost obrázků
 
-Příspěvky se ukládají do veřejné kolekce `apps`. Obrázky jsou po uploadu
-dostupné přes veřejnou URL (bez metadat, UCA je re-encoduje). Do formuláře
-proto patří upozornění, aby tvůrci neposílali citlivé snímky. Pending záznam
-se v katalogu nezobrazí, dokud ho moderátor neschválí.
+Kolekce `apps` má `media_private_until_approved=true`. Nahrané médium je
+private, veřejná URL vrací 404. Při schválení recordu vznikne veřejný
+derivát; při zamítnutí, editaci nebo smazání se skryje. Admin vidí private
+náhled přes signed URL ve Filamentu. Metadata (včetně GPS) UCA odstraňuje.
+
+## Účty a vlastnictví
+
+Publikování vyžaduje přihlášenou identitu, jakmile jsou zapnuté účty.
+Record má `owner_identity_id`; uživatel vidí a upravuje jen vlastní nebo
+sdílené záznamy. Koncept je `status=draft`, odeslání `pending`. Detaily v
+[ACCOUNTS_AND_UCA.md](ACCOUNTS_AND_UCA.md).
 
 ## Stavy moderace
 

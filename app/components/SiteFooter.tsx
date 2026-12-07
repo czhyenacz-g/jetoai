@@ -16,6 +16,7 @@ const catalogLinks = [
 
 const creatorLinks = [
   { href: "/pridat", label: "Přidat výtvor" },
+  { href: "/prihlaseni", label: "Přihlášení tvůrce" },
   { href: "/jak-to-funguje", label: "Jak to funguje" },
   { href: "/app-standard", label: "JeToAI App Standard" },
   { href: "/podminky-pouziti", label: "Pravidla publikování" },

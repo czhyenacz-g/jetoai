@@ -22,7 +22,8 @@ Bez tohoto kroku je veřejné nahrávání záměrně zavřené.
       [GOOGLE_OAUTH.md](GOOGLE_OAUTH.md).
 - [ ] Redirect URI: `https://jetoai.cz/api/auth/google/callback`.
 - [ ] Nastavit `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET`.
-- [ ] Implementovat login/callback/logout a UCA `users` (1,5–2,5 dne).
+- [x] Login/callback/logout, UCA identity/ACL a Moje výtvory jsou implementované.
+- [ ] Ověřit je s reálnými credentials (bez nich nelze dokončit).
 - [ ] Otestovat cizí výtvory, odhlášení, blokaci a limity.
 - [ ] Teprve pak `NEXT_PUBLIC_ACCOUNTS_ENABLED=true`.
 

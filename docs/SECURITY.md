@@ -90,34 +90,36 @@ větším provozem doporučujeme Cloudflare rate limiting.
 
 ## Universal Content API
 
-- Token `jetoai-web-minimal` má jen `records:read`, `records:create`,
-  `media:upload`. Starý širší token byl revokován.
+- Token `jetoai-web-identity` má `records:read/create/update/delete`,
+  `media:upload/read/sign`, `identities:manage`, `profiles:read/manage`,
+  `users:act`. Starší tokeny byly revokovány.
 - Kolekce:
-  - `apps` — public, ruční schválení; média jsou veřejná po uploadu.
+  - `apps` — public, ruční schválení, `user_submissions=true`,
+    `media_private_until_approved=true`; média jsou private do schválení.
   - `interests` — private, obsahuje kontakt zájemce.
-  - `publication_ledger` — private, jen hash uživatele a metadata publikace.
+  - `publication_ledger` — private, jen hash/UCA identita a metadata.
   - ochrana: token projektu A nesmí číst projekt B; ověřeno testem.
 - Bez tokenu vrací records endpoint `401`; token jiného projektu `404`.
 - UCA limity: records-create 30/min, media-upload 10/min na token.
-- Pending média jsou dostupná přes veřejnou URL (náhodné id/code), ale
-  záznam není v katalogu. Do formuláře je vloženo upozornění, aby tvůrci
-  neposílali citlivé snímky.
+- Pending média jsou private; veřejný derivát vzniká až při schválení.
 
-## Účty (připraveno, vypnuto)
+## Účty a UCA identity
 
-- Google OAuth s `state` + PKCE, session HMAC s `httpOnly`, `secure`,
-  `SameSite=Lax`.
+- Google OAuth s `state` + PKCE, `email_verified`, session HMAC s
+  `httpOnly`, `secure`, `SameSite=Lax`.
 - Identita vždy ze serverové session, nikdy z `formData`.
-- Účty jsou vypnuté, dokud nejsou `GOOGLE_CLIENT_ID` a
-  `GOOGLE_CLIENT_SECRET`. Viz [OPERATIONS.md](OPERATIONS.md).
+- UCA `users:act` + `X-UCA-Identity`; bez scope 403, cizí data 404.
+- Uživatel nemůže schválit, zamítnout ani spravovat média přímo.
+- Účty jsou vypnuté, dokud nejsou Google credentials, `SESSION_SECRET`
+  a Turnstile. Viz [ACCOUNTS_AND_UCA.md](ACCOUNTS_AND_UCA.md).
 
 ## Hosting uživatelského HTML (vypnuto)
 
 Dokud není hotové bezpečné úložiště, veřejné nahrávání HTML je zakázané.
 Plán:
 
-- Preferovaně vlastní VPS se **samostatnou sandbox doménou**
-  (`sandbox.jetoai.cz`), nginx bez PHP a samostatným Unix uživatelem;
+- Preferovaně vlastní VPS se **samostatnou registrovatelnou doménou**
+  (ne subdoménou), nginx bez PHP a samostatným Unix uživatelem;
   alternativou je externí izolovaný hosting. Detail:
   [HTML_HOSTING.md](HTML_HOSTING.md).
 - Každá verze má vlastní neměnný adresář/objekt; veřejně dostupná je jen

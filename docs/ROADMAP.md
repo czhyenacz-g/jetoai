@@ -22,6 +22,9 @@
 | Turnstile integrace + gate | hotovo, čeká na klíče |
 | Produkční audit 37 stránek × 2 viewporty | hotovo, 0 chyb |
 | Vercel Pro tarif | ověřeno 7. 12. 2026 |
+| UCA identity, profily, record ACL | hotovo, testy |
+| Karanténa médií a publish on approval | hotovo, testy |
+| Google OAuth + Moje výtvory | implementováno, čeká na credentials |
 | Dokumentace | hotovo |
 
 ## Čeká na konfiguraci
@@ -31,7 +34,7 @@
 | Účty tvůrců (Google) | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET` | přihlášení, profil, vlastní výtvory, odhlášení |
 | Turnstile | Cloudflare klíče | bez tokenu server odmítne; veřejné nahrávání se otevře až s klíči |
 | Google Search Console | ověřovací token | property ověřená, sitemap odeslaná |
-| HTML hosting | vlastní VPS + sandbox doména, nebo externí izolovaný hosting | bezpečnostní testy projdou |
+| HTML hosting | vlastní VPS + samostatná registrovatelná doména, nebo externí izolovaný hosting | bezpečnostní testy projdou |
 
 ## Záměrně vypnuto
 

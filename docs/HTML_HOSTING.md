@@ -15,17 +15,22 @@ v prohlížeči návštěvníka. Na serveru se nevykonává, ale nesmí:
 - přesměrovávat hlavní stránku nebo otevírat okna,
 - být indexovaný vyhledávači.
 
-## Varianta A — vlastní VPS, samostatná doména
+## Varianta A — vlastní VPS, samostatná registrovatelná doména
 
 ### Architektura
 
 ```
-sandbox.jetoai.cz  →  nginx (statické soubory, bez PHP)
-                        └── /srv/jetoai-sandbox/current/  (read-only pro nginx)
-                              └── verze/<hash>/index.html
+<samostatna-domena>  →  nginx (statické soubory, bez PHP)
+                          └── /srv/jetoai-sandbox/current/  (read-only pro nginx)
+                                └── verze/<hash>/index.html
 ```
 
-- **Samostatná doména** `sandbox.jetoai.cz` (nebo `apps.jetoai.cz`).
+- **Preferovaně samostatná registrovatelná doména** (např. `jetoai-apps.com`),
+  ne subdoména `jetoai.cz`. Získá vlastní cookie jar, vlastní HSTS a menší
+  dopad případného úniku. Doménu zatím nekupovat; je to součást rozhodnutí
+  před zapnutím.
+- Subdoména `sandbox.jetoai.cz` je jen záložní varianta, pokud samostatná
+  doména není schválena.
 - **Samostatný Unix uživatel** `jetoai-sandbox`, bez shellu, bez přístupu
   k UCA, MySQL, PHP-FPM a domácím adresářům.
 - **Žádný PHP handler**, žádný rewrite do Laravelu, žádný přístup k DB.
@@ -80,8 +85,8 @@ Pro současnou etapu:
 1. **Nezapínat HTML upload.** Externí aplikace na vlastní URL stačí.
 2. Nejprve dokončit Turnstile a účty.
 3. Až bude reálný zájem, zvolit:
-   - vlastní VPS + `sandbox.jetoai.cz` (preferované dle strategie, nižší
-     náklad, ale nutná pečlivá konfigurace), nebo
+   - vlastní VPS + samostatná registrovatelná doména (preferované dle
+     strategie, nižší náklad, ale nutná pečlivá konfigurace), nebo
    - externí izolovaný hosting, pokud chceme přísnější oddělení.
 4. Před zapnutím provést bezpečnostní testy: cookies, parent document,
    externí requesty, přesměrování, popupy, formuláře, indexace.
@@ -89,7 +94,7 @@ Pro současnou etapu:
 
 ## Co je potřeba ručně
 
-- DNS záznam `sandbox.jetoai.cz` u Wedosu (A na VPS).
+- DNS záznam samostatné domény u Wedosu (A na VPS).
 - Nginx vhost a certifikát.
 - Systémový uživatel a adresářová práva.
 - Schvalovací skript a rollback.

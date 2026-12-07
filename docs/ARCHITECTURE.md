@@ -22,8 +22,9 @@ Vercel / Next.js 15 (App Router)
 
 - **Next.js** drží veřejný web, validaci, Spouštění aplikací a SEO.
 - **Universal Content API (UCA)** drží uživatelský obsah, média a moderaci.
-- **Vlastní databáze v Next.js není.** Účty tvůrců jsou připravené jako
-  budoucí vrstva; dnes je nahrazuje veřejná identita v příspěvku.
+- **Vlastní databáze v Next.js není.** Identity a profily jsou v UCA
+  (`identities`, `profiles`), session je podepsaná cookie. Records mají
+  `owner_identity_id` a record-level ACL.
 
 ## Klíčové soubory
 
@@ -35,6 +36,8 @@ Vercel / Next.js 15 (App Router)
 | Validace formulářů | `app/lib/submission.ts` |
 | YouTube parser | `app/lib/youtube.ts` |
 | Návody | `app/lib/guides.ts` |
+| Auth a session | `app/lib/auth.ts`, `app/api/auth/*` |
+| Moje výtvory | `app/moje/*` |
 | App Standard + prompt | `app/lib/app-standard.ts` |
 | Témata (client) | `app/components/ThemeProvider.tsx`, `ThemeSwitcher.tsx` |
 | Hlavička a patička | `app/components/SiteHeader.tsx`, `SiteFooter.tsx` |

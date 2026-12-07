@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { NAV_LINKS, SITE_NAME } from "@/app/config/site";
 import { ThemeSwitcher } from "./ThemeSwitcher";
+import { AuthNav } from "./AuthNav";
 
 function Logo() {
   return (
@@ -84,6 +85,7 @@ export function SiteHeader() {
               <path d="m16.5 16.5 4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
           </Link>
+          <AuthNav />
           <div className="hidden md:block">
             <ThemeSwitcher />
           </div>
@@ -130,6 +132,7 @@ export function SiteHeader() {
             >
               ＋ Přidat svůj výtvor
             </Link>
+            <AuthNav mobile />
             <div className="mt-4 flex items-center justify-between rounded-xl border border-white/10 bg-surface px-3 py-2.5">
               <span className="text-sm text-muted">Barevné téma</span>
               <ThemeSwitcher compact />

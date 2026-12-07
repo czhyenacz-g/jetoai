@@ -60,6 +60,7 @@ npm run seo:audit https://jetoai.cz
 - [Monetizace](docs/MONETIZATION.md)
 - [Provoz](docs/OPERATIONS.md)
 - [Google OAuth](docs/GOOGLE_OAUTH.md)
+- [Účty a UCA identity](docs/ACCOUNTS_AND_UCA.md)
 - [Search Console a Seznam](docs/SEO_VERIFICATION.md)
 - [Hosting a komerční podmínky](docs/HOSTING.md)
 - [Roadmapa](docs/ROADMAP.md)

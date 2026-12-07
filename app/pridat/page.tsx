@@ -6,6 +6,8 @@ import { CopyText } from "@/app/components/CopyText";
 import { PUBLISHING, PUBLISHING_RULES } from "@/app/config/site";
 import { EXPORT_PROMPT } from "@/app/lib/app-standard";
 import { getSubmissionGate } from "@/app/lib/submission-gate";
+import { getCurrentUser, isAuthConfigured } from "@/app/lib/auth";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Přidat aplikaci nebo hru",
@@ -16,9 +18,14 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default function AddAppPage() {
+export default async function AddAppPage() {
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   const gate = getSubmissionGate();
+
+  if (isAuthConfigured()) {
+    const user = await getCurrentUser();
+    if (!user) redirect("/prihlaseni?returnTo=/pridat");
+  }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">

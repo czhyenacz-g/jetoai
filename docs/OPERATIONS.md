@@ -43,9 +43,10 @@ Projekt a kolekce už existují. Pokud by se znovu zakládaly:
    - `apps`: public, `auto_approve = false`.
    - `interests`: private, `auto_approve = false`.
    - `publication_ledger`: private, `auto_approve = true` (evidence publikací).
-3. API token `jetoai-web-minimal` se **minimálními** scopes:
-   `records:read`, `records:create`, `media:upload`.
-   Token neumí mazat, publikovat ani moderovat. Moderace jde přes Filament.
+3. API token `jetoai-web-identity` se scopes:
+   `records:read/create/update/delete`, `media:upload/read/sign`,
+   `identities:manage`, `profiles:read/manage`, `users:act`.
+   Token neumí moderovat ani publikovat média; to dělá Filament/observer.
 4. Token ulož do `.env.local` a do Vercelu. Plain hodnota se zobrazí jen
    jednou.
 
@@ -146,7 +147,7 @@ izolovaný hosting je záložní varianta. Detail a vzorové hlavičky:
 Bez těchto kroků zůstává vypnuto:
 
 1. Rozhodnutí VPS vs. externí izolovaný hosting.
-2. Samostatná doména `sandbox.jetoai.cz` a DNS záznam.
+2. Samostatná registrovatelná doména (ne subdoména) a DNS záznam.
 3. Nginx vhost bez PHP, samostatný Unix uživatel, read-only soubory.
 4. CSP sandbox a `X-Robots-Tag: noindex` i při přímém otevření.
 5. Karanténa mimo webroot, verzování, schvalovací skript, rollback.

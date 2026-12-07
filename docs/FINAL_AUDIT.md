@@ -66,11 +66,11 @@ Ověřeno headless Chromiem přímo na produkci:
   - `apps` — public, ruční schválení.
   - `interests` — private.
   - `publication_ledger` — private, auto-approve.
-- Token `jetoai-web-minimal` má jen `records:read`, `records:create`,
-  `media:upload`. Starý širší token je revokovaný.
+- Token `jetoai-web-identity` má `records:read/create/update/delete`,
+  `media:upload/read/sign`, `identities:manage`, `profiles:read/manage`,
+  `users:act`. Starší tokeny jsou revokované.
 - Ověřeno: bez tokenu `401`, token jiného projektu `404`.
-- Pending média jsou veřejně dostupná přes URL; záznam není v katalogu.
-  Do formuláře je vloženo upozornění, aby tvůrci neposílali citlivé snímky.
+- Pending média jsou private; veřejný derivát vzniká až při schválení. Do formuláře je vloženo upozornění, aby tvůrci neposílali citlivé snímky.
   Privátní karanténa médií by vyžadovala rozšíření UCA (mimo rozsah).
 
 ## 7. E-mailové notifikace
@@ -139,6 +139,6 @@ Ověřeno headless Chromiem přímo na produkci:
 
 - Bez Turnstile je veřejné nahrávání zavřené (záměrně).
 - In-memory per-IP limit není globální; řešit Cloudflare/Upstash při růstu.
-- Pending média jsou veřejná přes URL; nejsou v katalogu.
+- Pending média jsou private; veřejný derivát vzniká až při schválení.
 - Účty nejsou implementované; limity jsou zatím vázané na hash e-mailu.
 - Administrátorská moderace je ruční v UCA Filamentu.

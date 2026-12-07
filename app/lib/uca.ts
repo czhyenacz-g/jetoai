@@ -15,7 +15,7 @@ export type UcaMedia = {
 
 export type UcaRecord<T = Record<string, unknown>> = {
   id: number;
-  status: "pending" | "approved" | "rejected";
+  status: "draft" | "pending" | "approved" | "rejected";
   data: T;
   media: UcaMedia[];
   created_at: string;
@@ -23,6 +23,8 @@ export type UcaRecord<T = Record<string, unknown>> = {
 };
 
 type UcaConfig = { baseUrl: string; token: string; project: string };
+
+type ActingOptions = { actingIdentity?: string };
 
 export class UcaError extends Error {
   status: number;
@@ -48,7 +50,8 @@ export function isUcaConfigured(): boolean {
 async function ucaFetch<T>(
   path: string,
   init: RequestInit = {},
-  timeoutMs = 12_000
+  timeoutMs = 12_000,
+  actingIdentity?: string
 ): Promise<T> {
   const config = getUcaConfig();
   if (!config) throw new UcaError("Universal Content API není nakonfigurované.", 503);
@@ -60,6 +63,7 @@ async function ucaFetch<T>(
       headers: {
         Authorization: `Bearer ${config.token}`,
         Accept: "application/json",
+        ...(actingIdentity ? { "X-UCA-Identity": actingIdentity } : {}),
         ...(init.headers ?? {}),
       },
       cache: "no-store",
@@ -85,7 +89,8 @@ async function ucaFetch<T>(
 
 export async function createRecord(
   collection: string,
-  data: Record<string, unknown>
+  data: Record<string, unknown>,
+  options: ActingOptions & { status?: "draft" | "pending" } = {}
 ): Promise<UcaRecord> {
   const config = getUcaConfig();
   if (!config) throw new UcaError("Universal Content API není nakonfigurované.", 503);
@@ -94,8 +99,146 @@ export async function createRecord(
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ data }),
+      body: JSON.stringify({
+        data,
+        ...(options.status ? { status: options.status } : {}),
+      }),
+    },
+    12_000,
+    options.actingIdentity
+  );
+  return payload.data;
+}
+
+export async function updateRecord(
+  collection: string,
+  id: number,
+  input: { data?: Record<string, unknown>; status?: "draft" | "pending" },
+  options: ActingOptions = {}
+): Promise<UcaRecord> {
+  const config = getUcaConfig();
+  if (!config) throw new UcaError("Universal Content API není nakonfigurované.", 503);
+  const payload = await ucaFetch<{ data: UcaRecord }>(
+    `/api/v1/projects/${encodeURIComponent(config.project)}/collections/${encodeURIComponent(collection)}/records/${id}`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    12_000,
+    options.actingIdentity
+  );
+  return payload.data;
+}
+
+export async function getRecord(
+  collection: string,
+  id: number,
+  options: ActingOptions = {}
+): Promise<UcaRecord> {
+  const config = getUcaConfig();
+  if (!config) throw new UcaError("Universal Content API není nakonfigurované.", 503);
+  const payload = await ucaFetch<{ data: UcaRecord }>(
+    `/api/v1/projects/${encodeURIComponent(config.project)}/collections/${encodeURIComponent(collection)}/records/${id}`,
+    {},
+    12_000,
+    options.actingIdentity
+  );
+  return payload.data;
+}
+
+export async function deleteRecord(
+  collection: string,
+  id: number,
+  options: ActingOptions = {}
+): Promise<void> {
+  const config = getUcaConfig();
+  if (!config) throw new UcaError("Universal Content API není nakonfigurované.", 503);
+  await ucaFetch<unknown>(
+    `/api/v1/projects/${encodeURIComponent(config.project)}/collections/${encodeURIComponent(collection)}/records/${id}`,
+    { method: "DELETE" },
+    12_000,
+    options.actingIdentity
+  );
+}
+
+export type UcaIdentity = {
+  uuid: string;
+  provider: string;
+  email: string | null;
+  email_verified: boolean;
+  profile: {
+    id: number;
+    identity_uuid?: string;
+    display_name: string;
+    bio: string | null;
+    is_public: boolean;
+    avatar_url: string | null;
+  } | null;
+};
+
+export async function upsertIdentity(input: {
+  provider: "google";
+  providerUserId: string;
+  email?: string | null;
+  emailVerified?: boolean;
+  displayName?: string | null;
+}): Promise<UcaIdentity> {
+  const config = getUcaConfig();
+  if (!config) throw new UcaError("Universal Content API není nakonfigurované.", 503);
+  const payload = await ucaFetch<{ data: UcaIdentity }>(
+    `/api/v1/projects/${encodeURIComponent(config.project)}/identities`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        provider: input.provider,
+        provider_user_id: input.providerUserId,
+        email: input.email ?? null,
+        email_verified: Boolean(input.emailVerified),
+        display_name: input.displayName ?? null,
+      }),
     }
+  );
+  return payload.data;
+}
+
+export async function getMe(actingIdentity: string): Promise<UcaIdentity> {
+  const config = getUcaConfig();
+  if (!config) throw new UcaError("Universal Content API není nakonfigurované.", 503);
+  const payload = await ucaFetch<{ data: UcaIdentity }>(
+    `/api/v1/projects/${encodeURIComponent(config.project)}/me`,
+    {},
+    12_000,
+    actingIdentity
+  );
+  return payload.data;
+}
+
+export async function updateMyProfile(
+  actingIdentity: string,
+  input: { display_name?: string; bio?: string | null; is_public?: boolean }
+): Promise<UcaIdentity["profile"]> {
+  const config = getUcaConfig();
+  if (!config) throw new UcaError("Universal Content API není nakonfigurované.", 503);
+  const payload = await ucaFetch<{ data: UcaIdentity["profile"] }>(
+    `/api/v1/projects/${encodeURIComponent(config.project)}/me/profile`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    },
+    12_000,
+    actingIdentity
+  );
+  return payload.data;
+}
+
+export async function getPublicProfile(identityUuid: string): Promise<UcaIdentity["profile"]> {
+  const config = getUcaConfig();
+  if (!config) throw new UcaError("Universal Content API není nakonfigurované.", 503);
+  const payload = await ucaFetch<{ data: UcaIdentity["profile"] }>(
+    `/api/v1/projects/${encodeURIComponent(config.project)}/profiles/${encodeURIComponent(identityUuid)}`
   );
   return payload.data;
 }
@@ -103,7 +246,8 @@ export async function createRecord(
 export async function uploadMedia(
   recordId: number,
   file: File,
-  role: "cover" | "screenshot" | "gif"
+  role: "cover" | "screenshot" | "gif",
+  options: ActingOptions = {}
 ): Promise<UcaMedia> {
   const config = getUcaConfig();
   if (!config) throw new UcaError("Universal Content API není nakonfigurované.", 503);
@@ -116,16 +260,18 @@ export async function uploadMedia(
   const payload = await ucaFetch<{ data: UcaMedia }>(
     `/api/v1/projects/${encodeURIComponent(config.project)}/media`,
     { method: "POST", body: form },
-    25_000
+    25_000,
+    options.actingIdentity
   );
   return payload.data;
 }
 
 export type UcaListOptions = {
-  status?: "pending" | "approved" | "rejected";
+  status?: "draft" | "pending" | "approved" | "rejected";
   filter?: Record<string, string>;
   perPage?: number;
   maxPages?: number;
+  actingIdentity?: string;
 };
 
 export type UcaListResult = {
@@ -160,7 +306,10 @@ export async function listRecords(
       data: UcaRecord[];
       meta?: { current_page?: number; last_page?: number; total?: number };
     }>(
-      `/api/v1/projects/${encodeURIComponent(config.project)}/collections/${encodeURIComponent(collection)}/records?${params.toString()}`
+      `/api/v1/projects/${encodeURIComponent(config.project)}/collections/${encodeURIComponent(collection)}/records?${params.toString()}`,
+      {},
+      12_000,
+      options.actingIdentity
     );
     all.push(...(payload.data ?? []));
     total = payload.meta?.total ?? all.length;

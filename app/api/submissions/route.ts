@@ -1,4 +1,5 @@
 import { NextResponse, after } from "next/server";
+import { getCurrentUser, isAuthConfigured } from "@/app/lib/auth";
 import { PUBLISHING } from "@/app/config/site";
 import { inspectUpload } from "@/app/lib/image-sniff";
 import {
@@ -9,6 +10,7 @@ import {
   checkPublicationLimit,
   getPublicationUsage,
   publicationUserKey,
+  publicationUserKeyFromIdentity,
   recordPublication,
 } from "@/app/lib/publication-limits";
 import { clientIp, rateLimit } from "@/app/lib/rate-limit";
@@ -52,6 +54,14 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { ok: false, error: "Soubory jsou celkem moc velké (limit 4 MB)." },
       { status: 413 }
+    );
+  }
+
+  const user = await getCurrentUser();
+  if (isAuthConfigured() && !user) {
+    return NextResponse.json(
+      { ok: false, error: "Pro publikování se nejdřív přihlas." },
+      { status: 401 }
     );
   }
 
@@ -125,6 +135,18 @@ export async function POST(request: Request) {
       { ok: false, error: "Zkontroluj zvýrazněná pole.", fields: validation.errors },
       { status: 422 }
     );
+  }
+
+  // Identitu a kontakt bereme ze serverové session, nikdy z formuláře.
+  if (user) {
+    validation.value.authorName =
+      user.profile?.display_name || validation.value.authorName;
+    validation.value.authorEmail = user.email || validation.value.authorEmail;
+    validation.value.authorHandle =
+      validation.value.authorHandle || `tvurce-${user.uuid.slice(0, 8)}`;
+    if (!user.profile?.is_public) {
+      validation.value.authorBio = "";
+    }
   }
 
   const cover = form.get("cover");
@@ -203,7 +225,9 @@ export async function POST(request: Request) {
     );
   }
 
-  const userKey = publicationUserKey(validation.value.authorEmail);
+  const userKey = user
+    ? publicationUserKeyFromIdentity(user.uuid)
+    : publicationUserKey(validation.value.authorEmail);
   let usage: Awaited<ReturnType<typeof getPublicationUsage>>;
   try {
     usage = await getPublicationUsage(userKey);
@@ -243,24 +267,29 @@ export async function POST(request: Request) {
   }
 
   try {
-    const record = await createRecord("apps", {
-      ...validation.value,
-      slug: slugify(validation.value.name),
-      source: "jetoai-web",
-      submittedAt: new Date().toISOString(),
-      consentAt: new Date().toISOString(),
-      appUrlKind: "external",
-      iframeAllowed: false,
-      htmlUpload: false,
-    });
+    const record = await createRecord(
+      "apps",
+      {
+        ...validation.value,
+        slug: slugify(validation.value.name),
+        authorIdentityUuid: user?.uuid ?? null,
+        source: "jetoai-web",
+        submittedAt: new Date().toISOString(),
+        consentAt: new Date().toISOString(),
+        appUrlKind: "external",
+        iframeAllowed: false,
+        htmlUpload: false,
+      },
+      { actingIdentity: user?.uuid }
+    );
 
     try {
-      await uploadMedia(record.id, cover, "cover");
+      await uploadMedia(record.id, cover, "cover", { actingIdentity: user?.uuid });
       for (const screenshot of screenshots) {
-        await uploadMedia(record.id, screenshot, "screenshot");
+        await uploadMedia(record.id, screenshot, "screenshot", { actingIdentity: user?.uuid });
       }
       if (gif instanceof File && gif.size > 0) {
-        await uploadMedia(record.id, gif, "gif");
+        await uploadMedia(record.id, gif, "gif", { actingIdentity: user?.uuid });
       }
     } catch (mediaError) {
       console.error("UCA media upload failed", mediaError);

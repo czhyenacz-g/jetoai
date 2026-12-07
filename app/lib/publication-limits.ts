@@ -36,6 +36,11 @@ export function publicationUserKey(email: string): string {
   return `email:${createHash("sha256").update(normalizeEmail(email)).digest("hex")}`;
 }
 
+/** Stabilní klíč z UCA identity (Google sub), používá se po aktivaci účtů. */
+export function publicationUserKeyFromIdentity(identityUuid: string): string {
+  return `identity:${identityUuid}`;
+}
+
 export function computePublicationUsage({
   total,
   entries,
@@ -103,6 +108,18 @@ export function checkPublicationLimit(usage: PublicationUsage):
     };
   }
   return { ok: true };
+}
+
+export async function hasPublicationEntry(
+  userKey: string,
+  appRecordId: number
+): Promise<boolean> {
+  const { records } = await listRecords(PUBLICATION_LEDGER_COLLECTION, {
+    filter: { userKey },
+    perPage: 50,
+  });
+
+  return records.some((record) => Number(record.data.appRecordId) === appRecordId);
 }
 
 export async function recordPublication(input: {

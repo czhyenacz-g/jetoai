@@ -1,5 +1,6 @@
 import "server-only";
 
+import { isAuthConfigured } from "@/app/lib/auth";
 import { isUcaConfigured } from "@/app/lib/uca";
 
 export type SubmissionGate =
@@ -32,6 +33,14 @@ export function getSubmissionGate(): SubmissionGate {
   const turnstileConfigured = Boolean(
     process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && process.env.TURNSTILE_SECRET_KEY
   );
+
+  if (process.env.NODE_ENV === "production" && !isAuthConfigured()) {
+    return {
+      open: false,
+      reason:
+        "Přijímání výtvorů se otevře po dokončení přihlášení tvůrců a ochrany proti botům.",
+    };
+  }
 
   if (turnstileConfigured) return { open: true };
 
