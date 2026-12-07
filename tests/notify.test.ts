@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildInterestNotification,
+  buildStatusNotification,
   buildSubmissionNotification,
 } from "@/app/lib/notify";
 
@@ -23,6 +24,15 @@ describe("notifikační e-maily", () => {
     expect(mail.text).toContain("Zbývající bezplatné publikace: 2");
     expect(mail.text).toContain("ID 42");
     expect(mail.replyTo).toBe("test@example.com");
+  });
+
+  it("schválení a zamítnutí obsahují správný odkaz", () => {
+    const approved = buildStatusNotification({ recordId: 1, name: "Hra", status: "approved" });
+    expect(approved.subject).toContain("schválen");
+    expect(approved.text).toContain("/moje");
+    const rejected = buildStatusNotification({ recordId: 9, name: "Hra", status: "rejected" });
+    expect(rejected.subject).toContain("úpravu");
+    expect(rejected.text).toContain("/moje/9/upravit");
   });
 
   it("poptávka obsahuje typ, nabídku a kontakt", () => {

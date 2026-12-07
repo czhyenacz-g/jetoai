@@ -1,5 +1,7 @@
 import "server-only";
 
+import { SITE_URL } from "@/app/config/site";
+
 export type AdminNotification = {
   subject: string;
   text: string;
@@ -91,15 +93,46 @@ export function buildInterestNotification(input: {
  * Odešle interní notifikaci přes Resend. Nikdy neposílá nic uživatelům.
  * Pokud klíč chybí nebo Resend selže, vrátí false a zaloguje jen druh chyby.
  */
-export async function sendAdminNotification(
-  notification: AdminNotification
-): Promise<boolean> {
+export function buildStatusNotification(input: {
+  recordId: number;
+  name: string;
+  status: "approved" | "rejected";
+}): AdminNotification {
+  const approved = input.status === "approved";
+  return {
+    subject: approved
+      ? `[JeToAI] Tvůj výtvor byl schválen: ${input.name}`
+      : `[JeToAI] Výtvor potřebuje úpravu: ${input.name}`,
+    text: [
+      approved
+        ? "Tvůj výtvor byl schválen a je v katalogu."
+        : "Tvůj výtvor byl vrácen k úpravě.",
+      "",
+      `Název: ${input.name}`,
+      approved
+        ? `Podívej se na něj: ${SITE_URL}/moje`
+        : `Uprav ho a odešli znovu: ${SITE_URL}/moje/${input.recordId}/upravit`,
+      "",
+      approved
+        ? "Veřejná stránka se objeví v katalogu do několika sekund po nasazení."
+        : "Po úpravě ho znovu odešli ke kontrole. Publikace se tím znovu zařadí do fronty.",
+      "JeToAI.cz",
+    ].join("\n"),
+  };
+}
+
+/** Odešle e-mail přes Resend. Vrací false při chybě nebo chybějícím klíči. */
+export async function sendEmail(input: {
+  to: string | string[];
+  subject: string;
+  text: string;
+  replyTo?: string;
+}): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return false;
 
   const from = process.env.NOTIFY_EMAIL_FROM || DEFAULT_FROM;
-  const recipients = (process.env.NOTIFY_EMAIL_TO || DEFAULT_TO)
-    .split(",")
+  const recipients = (Array.isArray(input.to) ? input.to : [input.to])
     .map((value) => value.trim())
     .filter((value) => /^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$/.test(value))
     .slice(0, 5);
@@ -116,20 +149,33 @@ export async function sendAdminNotification(
       body: JSON.stringify({
         from,
         to: recipients,
-        subject: notification.subject,
-        text: notification.text,
-        ...(notification.replyTo ? { reply_to: notification.replyTo } : {}),
+        subject: input.subject,
+        text: input.text,
+        ...(input.replyTo ? { reply_to: input.replyTo } : {}),
       }),
       signal: AbortSignal.timeout(8000),
     });
 
     if (!response.ok) {
-      console.error(`Admin notification failed: Resend HTTP ${response.status}`);
+      console.error(`Notification failed: Resend HTTP ${response.status}`);
       return false;
     }
     return true;
   } catch {
-    console.error("Admin notification failed: Resend unreachable");
+    console.error("Notification failed: Resend unreachable");
     return false;
   }
+}
+
+export async function sendAdminNotification(
+  notification: AdminNotification
+): Promise<boolean> {
+  return sendEmail({
+    to: (process.env.NOTIFY_EMAIL_TO || DEFAULT_TO)
+      .split(",")
+      .map((value) => value.trim()),
+    subject: notification.subject,
+    text: notification.text,
+    replyTo: notification.replyTo,
+  });
 }

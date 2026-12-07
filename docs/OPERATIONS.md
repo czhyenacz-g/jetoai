@@ -28,7 +28,9 @@ Volitelné:
 | `NEXT_PUBLIC_PUBLISHING_LAUNCH_FREE` | zaváděcí režim |
 | `NEXT_PUBLIC_PUBLISH_DAILY_LIMIT` | denní limit publikací |
 | `NEXT_PUBLIC_ACCOUNTS_ENABLED` | zapne účty (implementováno, dnes vypnuto) |
-| `NEXT_PUBLIC_HTML_HOSTING_ENABLED` | budoucí HTML hosting (dnes vypnuto) |
+| `NEXT_PUBLIC_HTML_HOSTING_ENABLED` | HTML sandbox (aktivní; upload gate podle auth/Turnstile) |
+| `JETOAI_SANDBOX_BASE_URL` | `https://sandbox.jetoai.cz` |
+| `CRON_SECRET` | ochrana cron endpointu pro notifikace |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET` | povinné pro účty |
 
 `.env*` je v `.gitignore`. Token se nikdy neloguje.
