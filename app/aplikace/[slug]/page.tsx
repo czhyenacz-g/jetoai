@@ -81,7 +81,10 @@ export default async function AppDetailPage({
   const video = app.videoUrl ? parseYouTubeUrl(app.videoUrl) : null;
   const playUrl = app.play.url;
   const external = app.play.kind === "external";
-  const sandboxSameOrigin = external && app.play.iframeAllowed;
+  const sandboxSameOrigin =
+    app.play.kind === "external" &&
+    app.play.iframeAllowed &&
+    app.play.sandboxSameOrigin !== false;
 
   const breadcrumbs = [
     { label: "Domů", href: "/" },

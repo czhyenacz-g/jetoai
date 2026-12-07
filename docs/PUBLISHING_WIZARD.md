@@ -9,7 +9,7 @@ moderace zůstávají beze změny.
 1. **Nápad** — typ, název, krátký popis. Bez přihlášení.
 2. **Přihlášení** — Google OAuth. Přeskočí se, pokud je uživatel přihlášený.
    Teprve tady se zobrazí výhody účtu.
-3. **Aplikace** — externí https URL, nebo HTML soubor (připravujeme).
+3. **Aplikace** — externí https URL, nebo HTML soubor v izolovaném sandboxu.
 4. **Prezentace** — hlavní obrázek, až 3 screenshoty, GIF, YouTube video.
 5. **Detaily** — kategorie, AI nástroje, popis, návod, štítky, zájem o prodej.
 6. **Náhled** — katalogová karta, práva, pravidla, souhlas, odeslání.
@@ -26,8 +26,10 @@ moderace zůstávají beze změny.
   Nevzniká falešné ani obejité přihlášení.
 - Pokud je zavřený submission gate (chybí Turnstile nebo auth), průvodce
   lze projít, ale odeslání je zakázané.
-- HTML varianta je viditelná a zobrazí exportní prompt, ale je označená
-  jako připravovaná; server ji stále nepřijímá.
+- HTML varianta je aktivní: jeden soubor max. 1 MB, UTF-8, bez externích
+  závislostí a síťových požadavků. Uloží se jako private médium a do
+  sandboxu se nasadí až po schválení. Mimořádně zůstává zavřená, dokud
+  nejsou OAuth + Turnstile credentials.
 - Turnstile widget je na posledním kroku, pokud je nakonfigurovaný.
 - Analytika posílá jen anonymizované `publish_wizard_step` s číslem kroku;
   nikdy obsah polí ani soubory.
@@ -51,4 +53,4 @@ protože produkce zatím nemá Google OAuth credentials.
 - Reálné Google OAuth credentials a Turnstile klíče.
 - Serverové koncepty s médii (aktuálně textový koncept v prohlížeči +
   samostatný `/moje/koncept`).
-- HTML hosting na samostatné doméně.
+- Samostatná registrovatelná doména pro sandbox (nyní subdoména).

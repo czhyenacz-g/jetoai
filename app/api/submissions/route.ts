@@ -1,6 +1,7 @@
 import { NextResponse, after } from "next/server";
 import { getCurrentUser, isAuthConfigured } from "@/app/lib/auth";
-import { PUBLISHING } from "@/app/config/site";
+import { FEATURES, PUBLISHING } from "@/app/config/site";
+import { inspectHtmlFile } from "@/app/lib/html-upload";
 import { inspectUpload } from "@/app/lib/image-sniff";
 import {
   buildSubmissionNotification,
@@ -27,6 +28,7 @@ import {
   countRecords,
   createRecord,
   isUcaConfigured,
+  updateRecord,
   uploadMedia,
 } from "@/app/lib/uca";
 
@@ -107,8 +109,10 @@ export async function POST(request: Request) {
     );
   }
 
+  const playKind = value(form, "playKind") === "html" ? "html" : "external";
   const payload: SubmissionPayload = {
     kind: value(form, "kind"),
+    playKind,
     name: value(form, "name"),
     tagline: value(form, "tagline"),
     description: value(form, "description"),
@@ -209,10 +213,37 @@ export async function POST(request: Request) {
     }
   }
 
+  const htmlFile = form.get("htmlFile");
+  let html: File | null = null;
+
+  if (playKind === "html") {
+    if (!FEATURES.htmlHosting) {
+      return NextResponse.json(
+        { ok: false, error: "Nahrávání HTML souborů ještě není bezpečně zapnuté." },
+        { status: 422 }
+      );
+    }
+    if (!(htmlFile instanceof File) || htmlFile.size === 0) {
+      return NextResponse.json(
+        { ok: false, error: "Přilož HTML soubor hry.", fields: { htmlFile: "HTML soubor je povinný." } },
+        { status: 422 }
+      );
+    }
+    const inspected = await inspectHtmlFile(htmlFile);
+    if (!inspected.ok) {
+      return NextResponse.json(
+        { ok: false, error: inspected.error, fields: { htmlFile: inspected.error } },
+        { status: 422 }
+      );
+    }
+    html = htmlFile;
+  }
+
   const totalBytes =
     cover.size +
     screenshots.reduce((sum, file) => sum + file.size, 0) +
-    (gif instanceof File ? gif.size : 0);
+    (gif instanceof File ? gif.size : 0) +
+    (html?.size ?? 0);
   if (totalBytes > PUBLISHING.maxTotalUploadBytes) {
     return NextResponse.json(
       {
@@ -290,6 +321,34 @@ export async function POST(request: Request) {
       }
       if (gif instanceof File && gif.size > 0) {
         await uploadMedia(record.id, gif, "gif", { actingIdentity: user?.uuid });
+      }
+
+      if (html) {
+        const htmlMedia = await uploadMedia(record.id, html, "html-app", {
+          actingIdentity: user?.uuid,
+        });
+        const sandboxBase = (process.env.JETOAI_SANDBOX_BASE_URL ?? "https://sandbox.jetoai.cz").replace(/\/$/, "");
+        await updateRecord(
+          "apps",
+          record.id,
+          {
+            data: {
+              ...validation.value,
+              slug: slugify(validation.value.name),
+              authorIdentityUuid: user?.uuid ?? null,
+              playKind: "html",
+              htmlMediaUuid: htmlMedia.uuid,
+              appUrl: `${sandboxBase}/${slugify(validation.value.name)}/`,
+              iframeAllowed: true,
+              source: "jetoai-web",
+              submittedAt: new Date().toISOString(),
+              consentAt: new Date().toISOString(),
+              appUrlKind: "html",
+              htmlUpload: true,
+            },
+          },
+          { actingIdentity: user?.uuid }
+        );
       }
     } catch (mediaError) {
       console.error("UCA media upload failed", mediaError);

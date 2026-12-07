@@ -76,4 +76,4 @@ JeToAI server
 - Publikační kvóta je vynucená v JeToAI serveru, ne v UCA.
 - Veřejný profil se bere z dat schválených výtvorů; samostatná UCA profilová
   stránka v JeToAI zatím není.
-- HTML upload zůstává vypnutý.
+- HTML upload je technicky aktivní v sandboxu, ale veřejně se otevře až s OAuth + Turnstile.

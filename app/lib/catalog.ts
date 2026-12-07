@@ -15,6 +15,8 @@ export type PlayTarget =
       kind: "external";
       url: string;
       iframeAllowed: boolean;
+      /** true = externí aplikace potřebuje same-origin; sandbox JeToAI ji nedostane. */
+      sandboxSameOrigin?: boolean;
       note?: string;
     };
 

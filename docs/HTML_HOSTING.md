@@ -1,110 +1,99 @@
-# Hosting HTML aplikací — prověření
+# HTML hosting — skutečný stav
 
-Stav: veřejné nahrávání HTML je **vypnuté**. Tento dokument je návrh
-bezpečného řešení, ne hotová implementace. Nic se v produkci nemění.
+Stav 7. 12. 2026: **HTML sandbox je technicky aktivní** na
+`https://sandbox.jetoai.cz`. Veřejné nahrávání HTML v průvodci je ale
+zavřené, dokud nejsou zapnuté Google OAuth a Turnstile. `apps` kolekce
+zůstává u médií private do schválení.
 
-## Co je potřeba izolovat
-
-Nedůvěryhodný HTML soubor je statický soubor, který spouští JavaScript
-v prohlížeči návštěvníka. Na serveru se nevykonává, ale nesmí:
-
-- běžet pod doménou UCA, adminu nebo auth,
-- číst cookies jiných projektů,
-- přistupovat k interním API nebo databázi,
-- načítat externí zdroje a odesílat data,
-- přesměrovávat hlavní stránku nebo otevírat okna,
-- být indexovaný vyhledávači.
-
-## Varianta A — vlastní VPS, samostatná registrovatelná doména
-
-### Architektura
+## Architektura
 
 ```
-<samostatna-domena>  →  nginx (statické soubory, bez PHP)
-                          └── /srv/jetoai-sandbox/current/  (read-only pro nginx)
-                                └── verze/<hash>/index.html
+UCA (VPS)                          sandbox (stejný VPS)
+  ├─ private media role html-app  →  cron sandbox:sync-html (1 min)
+  ├─ record approved?                 └─ /srv/jetoai-sandbox/apps/<slug>/index.html
+  └─ record pending/rejected?             nginx, bez PHP
+       └─ sync soubor odstraní             https://sandbox.jetoai.cz/<slug>/
 ```
 
-- **Preferovaně samostatná registrovatelná doména** (např. `jetoai-apps.com`),
-  ne subdoména `jetoai.cz`. Získá vlastní cookie jar, vlastní HSTS a menší
-  dopad případného úniku. Doménu zatím nekupovat; je to součást rozhodnutí
-  před zapnutím.
-- Subdoména `sandbox.jetoai.cz` je jen záložní varianta, pokud samostatná
-  doména není schválena.
-- **Samostatný Unix uživatel** `jetoai-sandbox`, bez shellu, bez přístupu
-  k UCA, MySQL, PHP-FPM a domácím adresářům.
-- **Žádný PHP handler**, žádný rewrite do Laravelu, žádný přístup k DB.
-- **Vlastní nginx server block** s rootem mimo webroot ostatních projektů.
-- **Read-only** soubory pro nginx; zápis jen přes schvalovací skript.
-- **Verzované adresáře** a atomický přepínač `current` (symlink).
-- **Žádné cookies** na sandbox doméně; hlavní web nesmí nastavovat
-  `Domain=.jetoai.cz`.
-- **TLS** přes certbot, samostatný certifikát.
+- UCA zůstává zdrojem pravdy. HTML soubor je privátní médium `html-app`.
+- Veřejný web se nasadí až po schválení recordu.
+- Zamítnutí, návrat do pending nebo smazání soubor z veřejného adresáře
+  odstraní (do 1 minuty).
+- Do sandboxu se kopíruje jen jediný `index.html`, nikdy celý UCA storage.
 
-### Povinné hlavičky
+## DNS a TLS
 
-```nginx
-add_header Content-Security-Policy "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'" always;
-add_header X-Content-Type-Options "nosniff" always;
-add_header Referrer-Policy "no-referrer" always;
-add_header X-Robots-Tag "noindex, nofollow" always;
-add_header Cross-Origin-Resource-Policy "same-origin" always;
+- `sandbox.jetoai.cz` má explicitní A `178.104.20.225` u Wedosu.
+- Původní divoké `*` A záznamy na Wedos parking byly odstraněny, aby
+  subdoména spolehlivě mířila na VPS. Ostatní explicitní záznamy zůstaly.
+- TLS certifikát: Let's Encrypt, `certbot --nginx`, automatická renew.
+- Doména je subdoména `jetoai.cz`, protože nová registrovatelná doména
+  by byla nový nákup. Pro produkci je použitelná; samostatná doména je
+  preferovaná do budoucna.
+
+## VPS izolace
+
+- systémový uživatel `jetoai-sandbox` (nologin),
+- `/srv/jetoai-sandbox` 750 `jetoai-sandbox:www-data`,
+- nginx vhost `/etc/nginx/sites-available/jetoai-sandbox`, root
+  `/srv/jetoai-sandbox/apps`, žádný PHP handler, žádný přístup k DB,
+- soubory 640, adresáře 750, nginx jen čte,
+- cron `jetoai-sandbox-sync` každou minutu jako root volá
+  `php8.4 artisan sandbox:sync-html jetoai ...`,
+- UCA ani ostatní projekty nesdílejí document root.
+
+## Bezpečnostní politiky
+
+Nginx posílá:
+
+```
+Content-Security-Policy: sandbox allow-scripts; default-src 'none';
+  script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:;
+  font-src data:; media-src 'none'; connect-src 'none';
+  form-action 'none'; base-uri 'none';
+  frame-ancestors https://jetoai.cz https://www.jetoai.cz http://localhost:3000
+X-Content-Type-Options: nosniff
+Referrer-Policy: no-referrer
+X-Robots-Tag: noindex, nofollow
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 ```
 
-Politika musí platit i při přímém otevření URL, ne jen v iframe.
+- `sandbox allow-scripts` bez `allow-same-origin` — kód nemá přístup
+  k cookies ani parent dokumentu.
+- Žádné síťové požadavky, formuláře, popupy ani externí zdroje.
+- Hlavní web má `frame-src https://sandbox.jetoai.cz`, aby iframe fungoval.
+- Přímé otevření sandbox URL má stejnou politiku.
+- HTML prochází statickou kontrolou (velikost, UTF-8, externí odkazy,
+  síťová volání, formuláře, iframe) a sandboxem; nejde jen o blacklist.
 
-### Pipeline nahrání a schválení
+## Tok publikování HTML
 
-1. Tvůrce nahraje **jeden** `index.html` do karantény (mimo webroot).
-2. Server zkontroluje velikost (max. 1 MB), kódování UTF-8, žádný ZIP.
-3. Automatická kontrola: žádné externí `src`/`href`, žádné `fetch`,
-   `XMLHttpRequest`, `WebSocket`, formuláře, iframe, top navigace.
-4. Ruční moderace: obsah, práva, phishing, zavádějící tvrzení.
-5. Po schválení se soubor zkopíruje do nové verze a přepne `current`.
-6. Předchozí verze zůstává pro rollback; veřejná je jen aktuální.
+1. Tvůrce v kroku 3 zvolí „Mám vlastní HTML soubor“.
+2. Soubor max. 1 MB projde kontrolou a uloží se jako private médium
+   `html-app` v UCA.
+3. Record je pending; veřejná adresa ještě neexistuje.
+4. Moderátor schválí record v UCA Filamentu.
+5. Do minuty cron nasadí `index.html` do sandboxu.
+6. Detail aplikace v katalogu otevře sandbox v iframe.
+7. Při úpravě, zamítnutí nebo smazání se veřejná verze odstraní.
 
-### Omezení
+## Ověřeno
 
-- Sdílí kernel, síť a VPS s UCA. Pro statický soubor je to přijatelné,
-  ale není to hard multi-tenant izolace.
-- Browser-side riziko (exploit prohlížeče, phishing) zůstává; řeší ho
-  CSP, sandbox a moderace, ne server.
-- Pro vyšší záruku použít samostatný malý VPS, kontejner nebo externí
-  izolovaný hosting.
+- Nginx vrací 200 a CSP sandbox.
+- HTML hra se načetla v iframe na detailu; `window.parent.document` vrátil
+  `SecurityError`.
+- Po schválení se soubor objevil v sandboxu.
+- Po zamítnutí sync soubor odstranil a URL vrátila 404.
+- UCA testy: HTML médium je private, signed URL vrací `text/plain` a
+  `Content-Disposition: attachment`, approve nevytvoří public derivát.
 
-## Varianta B — externí izolovaný hosting
+## Omezení a ruční kroky
 
-- Cloudflare R2 + Worker nebo jiný statický hosting na samostatné doméně.
-- Dobrá izolace od VPS, ale další služba a závislost.
-- Vhodné, pokud nechceme na VPS otevírat další útočnou plochu.
-
-## Doporučení
-
-Pro současnou etapu:
-
-1. **Nezapínat HTML upload.** Externí aplikace na vlastní URL stačí.
-2. Nejprve dokončit Turnstile a účty.
-3. Až bude reálný zájem, zvolit:
-   - vlastní VPS + samostatná registrovatelná doména (preferované dle
-     strategie, nižší náklad, ale nutná pečlivá konfigurace), nebo
-   - externí izolovaný hosting, pokud chceme přísnější oddělení.
-4. Před zapnutím provést bezpečnostní testy: cookies, parent document,
-   externí requesty, přesměrování, popupy, formuláře, indexace.
-5. Do té doby zůstává `NEXT_PUBLIC_HTML_HOSTING_ENABLED=false`.
-
-## Co je potřeba ručně
-
-- DNS záznam samostatné domény u Wedosu (A na VPS).
-- Nginx vhost a certifikát.
-- Systémový uživatel a adresářová práva.
-- Schvalovací skript a rollback.
-- Testovací aplikace a bezpečnostní testy.
-- Rozhodnutí, zda VPS, nebo externí hosting.
-
-## Co nedělat
-
-- Neservírovat HTML z `content-api.darbujan.com`.
-- Nedávat sandbox do stejného document rootu jako UCA.
-- Nepovolit PHP, databázi ani přístup k interním API.
-- Nespoléhat jen na kontrolu zakázaných řetězců v HTML.
-- Nezapínat upload před testy izolace.
+- Pro plné otevření je potřeba Google OAuth a Turnstile credentials.
+- Samostatná registrovatelná doména by byla lepší; vyžaduje nákup, který
+  nebyl proveden.
+- Sandbox sdílí kernel VPS. Je to statický soubor bez serverového
+  vykonávání; pro vyšší izolaci by byl vhodný samostatný malý VPS nebo
+  kontejner. Pro tuto etapu je konfigurace dostatečná a testovaná.
+- Doporučená retence: při budoucím větším objemu kontrolovat disk a staré
+  verze; sync aktuálně drží jen aktuální schválenou verzi.

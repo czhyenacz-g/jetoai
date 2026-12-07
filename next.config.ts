@@ -9,7 +9,7 @@ const mainCsp = [
   "img-src 'self' data: blob: https://content-api.darbujan.com https://i.ytimg.com",
   "font-src 'self' data:",
   `connect-src 'self' https://vitals.vercel-insights.com https://challenges.cloudflare.com${isDev ? " ws: wss:" : ""}`,
-  "frame-src 'self' https://www.youtube-nocookie.com https://challenges.cloudflare.com",
+  "frame-src 'self' https://www.youtube-nocookie.com https://challenges.cloudflare.com https://sandbox.jetoai.cz",
   "media-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",

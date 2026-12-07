@@ -72,7 +72,9 @@ export default async function EditMyAppPage({
         <div className="mt-4 rounded-2xl border border-rose-300/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-100">
           {query.chyba === "limit"
             ? "Vyčerpal jsi limit publikací. Napiš nám na info@jetoai.cz."
-            : "Uložení se nepovedlo. Zkus to znovu."}
+            : query.chyba === "html"
+              ? "HTML soubor neprošel kontrolou. Musí být jeden samostatný soubor do 1 MB bez externích závislostí."
+              : "Uložení se nepovedlo. Zkus to znovu."}
         </div>
       )}
 
@@ -119,6 +121,18 @@ export default async function EditMyAppPage({
             <input id="videoUrl" name="videoUrl" type="url" defaultValue={text("videoUrl")} className="w-full rounded-xl border border-white/10 bg-bg px-3.5 py-2.5 text-sm text-ink" />
           </div>
         </div>
+
+        {data.playKind === "html" && process.env.NEXT_PUBLIC_HTML_HOSTING_ENABLED === "true" ? (
+          <div className="rounded-2xl border border-white/10 bg-bg/60 p-4">
+            <label htmlFor="htmlFile" className="mb-1.5 block text-sm font-semibold">Nová verze HTML souboru</label>
+            <input id="htmlFile" name="htmlFile" type="file" accept=".html,text/html" className="block w-full cursor-pointer rounded-xl border border-dashed border-white/20 bg-bg px-3 py-3 text-sm text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-white/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-ink" />
+            <p className="mt-1 text-xs leading-relaxed text-muted">
+              Nepovinné. Bez nového souboru zůstane předchozí HTML verze;
+              po schválení se znovu nasadí. Nový soubor se zveřejní až po
+              schválení. Max. 1 MB, bez externích závislostí.
+            </p>
+          </div>
+        ) : null}
 
         <div className="flex flex-wrap gap-3 pt-2">
           <button type="submit" name="submit" value="0" className="btn-ghost text-sm">Uložit</button>

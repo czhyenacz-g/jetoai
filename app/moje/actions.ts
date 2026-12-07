@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/app/lib/auth";
+import { inspectHtmlFile } from "@/app/lib/html-upload";
 import {
   checkPublicationLimit,
   getPublicationUsage,
@@ -16,6 +17,7 @@ import {
   getRecord,
   updateMyProfile,
   updateRecord,
+  uploadMedia,
   UcaError,
 } from "@/app/lib/uca";
 
@@ -101,8 +103,30 @@ export async function updateMyApp(form: FormData): Promise<void> {
     redirect("/moje?chyba=nenalezeno");
   }
 
-  const data = appData(form, record.data);
+  let data: Record<string, unknown> = appData(form, record.data);
   const userKey = publicationUserKeyFromIdentity(user.uuid);
+  const htmlFile = form.get("htmlFile");
+
+  if (htmlFile instanceof File && htmlFile.size > 0) {
+    const inspected = await inspectHtmlFile(htmlFile);
+    if (!inspected.ok) {
+      redirect(`/moje/${id}/upravit?chyba=html`);
+    }
+    try {
+      const media = await uploadMedia(id, htmlFile, "html-app", {
+        actingIdentity: user.uuid,
+      });
+      data = {
+        ...data,
+        playKind: "html",
+        htmlMediaUuid: media.uuid,
+        htmlUpload: true,
+      };
+    } catch (error) {
+      logError("updateMyApp:html", error);
+      redirect(`/moje/${id}/upravit?chyba=uloziste`);
+    }
+  }
 
   if (submit) {
     try {

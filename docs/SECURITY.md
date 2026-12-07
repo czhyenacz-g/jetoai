@@ -113,27 +113,26 @@ větším provozem doporučujeme Cloudflare rate limiting.
 - Účty jsou vypnuté, dokud nejsou Google credentials, `SESSION_SECRET`
   a Turnstile. Viz [ACCOUNTS_AND_UCA.md](ACCOUNTS_AND_UCA.md).
 
-## Hosting uživatelského HTML (vypnuto)
+## Hosting uživatelského HTML
 
-Dokud není hotové bezpečné úložiště, veřejné nahrávání HTML je zakázané.
-Plán:
+HTML sandbox je technicky aktivní na `https://sandbox.jetoai.cz`; veřejné
+nahrávání je ale zavřené, dokud nejsou Google OAuth a Turnstile.
 
-- Preferovaně vlastní VPS se **samostatnou registrovatelnou doménou**
-  (ne subdoménou), nginx bez PHP a samostatným Unix uživatelem;
-  alternativou je externí izolovaný hosting. Detail:
-  [HTML_HOSTING.md](HTML_HOSTING.md).
-- Každá verze má vlastní neměnný adresář/objekt; veřejně dostupná je jen
-  schválená verze.
-- Serverové hlavičky CSP sandbox i na této doméně.
-- Limity: 1 MB, jeden soubor, žádné ZIP, žádné síťové požadavky.
-- Bez splnění těchto podmínek zůstává `NEXT_PUBLIC_HTML_HOSTING_ENABLED=false`.
+- Samostatná subdoména, nginx bez PHP, samostatný Unix uživatel,
+  read-only soubory, žádný document root UCA.
+- CSP `sandbox allow-scripts; default-src 'none'; connect-src 'none'...`
+  i při přímém otevření.
+- HTML soubor je private médium `html-app`; do sandboxu se nasadí až po
+  schválení recordu, po zamítnutí/změně se odstraní.
+- Limity: 1 MB, jeden soubor, žádný ZIP, žádné síťové požadavky.
+- Detail: [HTML_HOSTING.md](HTML_HOSTING.md).
 
 ## Známá omezení
 
 - CSP bez nonce (Next.js inline bootstrap).
 - Rate limit je per instance, ne globální.
-- UCA nemá record-level ACL; server musí filtrovat podle vlastníka. Dnes
-  uživatelské účty neexistují, takže riziko je nižší.
+- UCA má record-level ACL; uživatelský kontext je stále nutné správně
+  předávat v serverových voláních.
 - Bez Turnstile klíčů je veřejné nahrávání zavřené; poptávky chrání honeypot, per-IP limit a strop fronty.
-- UCA média jsou ve výchozím nastavení veřejná; privátní jsou jen kolekce
-  s `visibility=private` (interests).
+- Média v `apps` jsou private do schválení; jiné projekty mají vlastní
+  nastavení viditelnosti.

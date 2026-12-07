@@ -82,6 +82,14 @@ describe("validateSubmission", () => {
     }
   });
 
+  it("povolí HTML bez appUrl a odmítne neplatný playKind", () => {
+    const html = validateSubmission(payload({ playKind: "html", appUrl: "" }));
+    expect(html.ok).toBe(true);
+    const bad = validateSubmission(payload({ playKind: "pdf" }));
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.errors.playKind).toBeTruthy();
+  });
+
   it("odmítne odkazy, které nejsou YouTube", () => {
     const result = validateSubmission(payload({ videoUrl: "https://vimeo.com/123" }));
     expect(result.ok).toBe(false);

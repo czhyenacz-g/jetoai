@@ -6,6 +6,7 @@ export type InterestChoice = "ano" | "mozna" | "ne";
 
 export type SubmissionPayload = {
   kind: string;
+  playKind?: string;
   name: string;
   tagline: string;
   description: string;
@@ -141,11 +142,16 @@ export function validateSubmission(payload: SubmissionPayload): ValidationResult
   );
   if (tools.length === 0) errors.aiTools = "Vyber aspoň jeden použitý AI nástroj.";
 
+  if (payload.playKind !== undefined && !["external", "html"].includes(payload.playKind)) {
+    errors.playKind = "Neplatný způsob spuštění.";
+  }
+  const playKind = payload.playKind === "html" ? "html" : "external";
+
   if (!parseYouTubeUrl(payload.videoUrl)) {
     errors.videoUrl = "Vlož platný odkaz na YouTube video, které ukazuje funkčnost aplikace.";
   }
 
-  if (!isSafePublicUrl(payload.appUrl)) {
+  if (playKind === "external" && !isSafePublicUrl(payload.appUrl)) {
     errors.appUrl = "Vlož veřejnou https:// adresu aplikace bez přihlašovacích údajů.";
   }
 
@@ -189,6 +195,7 @@ export function validateSubmission(payload: SubmissionPayload): ValidationResult
       aiTools: tools,
       videoUrl: payload.videoUrl.trim(),
       appUrl: payload.appUrl.trim(),
+      playKind,
       interest: payload.interest,
       authorName,
       authorEmail: payload.authorEmail.trim().toLowerCase(),

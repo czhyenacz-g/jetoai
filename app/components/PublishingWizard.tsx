@@ -101,6 +101,7 @@ export function PublishingWizard({
   initialStep,
   turnstileSiteKey,
   remainingFree,
+  htmlHostingEnabled,
 }: {
   user: WizardUser;
   authConfigured: boolean;
@@ -109,12 +110,14 @@ export function PublishingWizard({
   initialStep?: number;
   turnstileSiteKey?: string;
   remainingFree?: number | null;
+  htmlHostingEnabled: boolean;
 }) {
   const [step, setStep] = useState(1);
   const [state, setState] = useState<WizardState>(INITIAL);
   const [cover, setCover] = useState<File | null>(null);
   const [screenshots, setScreenshots] = useState<File[]>([]);
   const [gif, setGif] = useState<File | null>(null);
+  const [htmlFile, setHtmlFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
@@ -237,8 +240,17 @@ export function PublishingWizard({
       else if (!user) next.auth = "Nejdřív se přihlas přes Google.";
     }
     if (target === 3) {
-      if (state.appMode === "html") next.appMode = "Nahrávání HTML souborů ještě připravujeme.";
-      if (!isHttps(state.appUrl)) next.appUrl = "Vlož veřejnou https:// adresu aplikace.";
+      if (state.appMode === "html") {
+        if (!htmlHostingEnabled) {
+          next.appMode = "Nahrávání HTML souborů ještě připravujeme.";
+        } else if (!htmlFile) {
+          next.appMode = "Přilož HTML soubor hry.";
+        } else if (htmlFile.size > PUBLISHING.maxHtmlBytes) {
+          next.appMode = "HTML soubor může mít nejvýš 1 MB.";
+        }
+      } else if (!isHttps(state.appUrl)) {
+        next.appUrl = "Vlož veřejnou https:// adresu aplikace.";
+      }
     }
     if (target === 4) {
       if (!cover) next.cover = "Hlavní obrázek je povinný.";
@@ -252,7 +264,8 @@ export function PublishingWizard({
       const total =
         (cover?.size ?? 0) +
         screenshots.reduce((sum, file) => sum + file.size, 0) +
-        (gif?.size ?? 0);
+        (gif?.size ?? 0) +
+        (htmlFile?.size ?? 0);
       if (total > PUBLISHING.maxTotalUploadBytes) {
         next.cover = "Soubory jsou celkem moc velké (max. 4 MB). Zmenši je prosím.";
       }
@@ -303,6 +316,7 @@ export function PublishingWizard({
     setCover(null);
     setScreenshots([]);
     setGif(null);
+    setHtmlFile(null);
     setRights(false);
     setRules(false);
     setConsent(false);
@@ -345,6 +359,7 @@ export function PublishingWizard({
     body.set("appUrl", state.appUrl.trim());
     body.set("interest", state.interest);
     body.set("tags", state.tags);
+    body.set("playKind", state.appMode === "html" ? "html" : "external");
     body.set("authorName", user.displayName);
     body.set("authorEmail", user.email ?? "");
     body.set("rights", "on");
@@ -354,6 +369,7 @@ export function PublishingWizard({
     body.set("cover", cover);
     screenshots.forEach((file) => body.append("screenshots", file));
     if (gif) body.set("gif", gif);
+    if (state.appMode === "html" && htmlFile) body.set("htmlFile", htmlFile);
 
     const turnstileResponse = formRef.current
       ? new FormData(formRef.current).get("cf-turnstile-response")
@@ -585,7 +601,9 @@ export function PublishingWizard({
               <span className="text-2xl" aria-hidden="true">📄</span>
               <span className="mt-2 block font-semibold text-ink">Mám vlastní HTML soubor</span>
               <span className="mt-1 block text-xs leading-relaxed text-muted">Jediný index.html. Bezpečný hosting připravujeme, zatím jej nepřijímáme.</span>
-              <span className="mt-2 inline-block rounded-full border border-amber-300/40 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold text-amber-200">Připravujeme</span>
+              <span className={`mt-2 inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold ${htmlHostingEnabled ? "border-lime-300/40 bg-lime-400/10 text-lime-200" : "border-amber-300/40 bg-amber-400/10 text-amber-200"}`}>
+                {htmlHostingEnabled ? "Připraveno" : "Připravujeme"}
+              </span>
             </label>
             <label className={`cursor-pointer rounded-2xl border p-4 transition ${state.appMode === "external" ? "border-accent/60 bg-accent/10" : "border-white/10 bg-bg/60 hover:border-white/25"}`}>
               <input type="radio" name="appMode" value="external" checked={state.appMode === "external"} onChange={() => set("appMode", "external")} className="sr-only" />
@@ -597,12 +615,25 @@ export function PublishingWizard({
 
           {state.appMode === "html" ? (
             <div className="mt-5 rounded-2xl border border-white/10 bg-bg/60 p-4 text-sm leading-relaxed text-muted">
-              <p>Nahrávání HTML souborů je záměrně vypnuté, dokud nebude hotový izolovaný hosting na samostatné doméně.</p>
+              {htmlHostingEnabled ? (
+                <>
+                  <label htmlFor="wizard-html" className="mb-1.5 block text-sm font-semibold text-ink">HTML soubor hry *</label>
+                  <input id="wizard-html" type="file" accept=".html,text/html" onChange={(event) => setHtmlFile(event.target.files?.[0] ?? null)} className="sr-only" />
+                  <div className="flex items-center gap-2 rounded-xl border border-dashed border-white/20 bg-bg p-2">
+                    <label htmlFor="wizard-html" className="cursor-pointer rounded-lg bg-accent/20 px-3 py-1.5 text-xs font-semibold text-ink hover:bg-accent/30">Vybrat HTML</label>
+                    <span className="min-w-0 truncate text-xs text-muted">{htmlFile ? `${htmlFile.name} (${Math.round(htmlFile.size / 1024)} kB)` : "Nevybráno"}</span>
+                  </div>
+                  <p className="mt-2 text-xs">Jeden samostatný soubor, max. 1 MB, UTF-8, bez externích knihoven, API a síťových požadavků. Spustí se v izolovaném sandboxu.</p>
+                </>
+              ) : (
+                <p>Nahrávání HTML souborů je záměrně vypnuté, dokud nebude hotový izolovaný hosting na samostatné doméně.</p>
+              )}
               <div className="mt-3 flex flex-wrap gap-2">
                 <Link href="/navody/exportovat-html" className="text-accent underline underline-offset-4">Jak exportovat HTML</Link>
                 <Link href="/app-standard" className="text-accent underline underline-offset-4">App Standard</Link>
               </div>
               <div className="mt-4"><CopyText text={EXPORT_PROMPT} label="Kopírovat exportní prompt" className="btn-ghost text-xs" /></div>
+              {errors.appMode && <p className="mt-2 text-xs font-semibold text-rose-300">{errors.appMode}</p>}
             </div>
           ) : (
             <div className="mt-5">

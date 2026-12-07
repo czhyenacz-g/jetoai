@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/app/components/Breadcrumbs";
 import { PublishingWizard } from "@/app/components/PublishingWizard";
+import { FEATURES } from "@/app/config/site";
 import { getSubmissionGate } from "@/app/lib/submission-gate";
 import { getCurrentUser, isAuthConfigured } from "@/app/lib/auth";
 import {
@@ -67,6 +68,7 @@ export default async function AddAppPage({
           initialStep={initialStep}
           turnstileSiteKey={turnstileSiteKey}
           remainingFree={usage?.remainingFree ?? null}
+          htmlHostingEnabled={FEATURES.htmlHosting}
         />
       </div>
     </div>

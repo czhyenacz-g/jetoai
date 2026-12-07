@@ -246,7 +246,7 @@ export async function getPublicProfile(identityUuid: string): Promise<UcaIdentit
 export async function uploadMedia(
   recordId: number,
   file: File,
-  role: "cover" | "screenshot" | "gif",
+  role: "cover" | "screenshot" | "gif" | "html-app",
   options: ActingOptions = {}
 ): Promise<UcaMedia> {
   const config = getUcaConfig();

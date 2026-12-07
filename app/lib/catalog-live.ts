@@ -124,8 +124,12 @@ function mapRecord(record: UcaRecord): CatalogApp | null {
     play: {
       kind: "external",
       url: playUrl,
-      iframeAllowed: false,
-      note: "Aplikace je hostovaná na cizím webu. Otevírá se v nové kartě a platí tam podmínky provozovatele.",
+      iframeAllowed: data.iframeAllowed === true,
+      sandboxSameOrigin: data.playKind === "html" ? false : true,
+      note:
+        data.playKind === "html"
+          ? "HTML hra běží v izolovaném sandboxu JeToAI.cz."
+          : "Aplikace je hostovaná na cizím webu. Otevírá se v nové kartě a platí tam podmínky provozovatele.",
     },
     tags: stringList(data.tags, 8, 30),
     featured: false,

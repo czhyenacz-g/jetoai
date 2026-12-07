@@ -139,22 +139,26 @@ Shrnutí:
 2. Nastav `NEXT_PUBLIC_TURNSTILE_SITE_KEY` a `TURNSTILE_SECRET_KEY`.
 3. Ověř, že bez tokenu server odmítne požadavek (fail closed).
 
-## Zapnutí HTML hostingu
+## HTML hosting
 
-Strategie: preferovat vlastní VPS se samostatnou sandbox doménou; externí
-izolovaný hosting je záložní varianta. Detail a vzorové hlavičky:
-[HTML_HOSTING.md](HTML_HOSTING.md).
+Aktivní sandbox: `https://sandbox.jetoai.cz` (subdoména, protože nová
+registrovatelná doména by byl nákup). Detail: [HTML_HOSTING.md](HTML_HOSTING.md).
 
-Bez těchto kroků zůstává vypnuto:
+- VPS uživatel `jetoai-sandbox`, `/srv/jetoai-sandbox/apps`, nginx bez PHP.
+- DNS `sandbox` A `178.104.20.225`; původní wildcard A odstraněny.
+- TLS Let's Encrypt, automatická renew.
+- Cron `jetoai-sandbox-sync` každou minutu:
+  `php8.4 artisan sandbox:sync-html jetoai --target=/srv/jetoai-sandbox`.
+- HTML soubor je private médium role `html-app`; nasadí se až po schválení.
+- `NEXT_PUBLIC_HTML_HOSTING_ENABLED=true` je nastaveno.
+- Veřejné nahrávání ale zůstává zavřené, dokud nejsou OAuth + Turnstile.
 
-1. Rozhodnutí VPS vs. externí izolovaný hosting.
-2. Samostatná registrovatelná doména (ne subdoména) a DNS záznam.
-3. Nginx vhost bez PHP, samostatný Unix uživatel, read-only soubory.
-4. CSP sandbox a `X-Robots-Tag: noindex` i při přímém otevření.
-5. Karanténa mimo webroot, verzování, schvalovací skript, rollback.
-6. Limity 1 MB / jeden soubor / žádná síť.
-7. Bezpečnostní testy úniku cookies, parent dokumentu a sítě.
-8. Teprve pak `NEXT_PUBLIC_HTML_HOSTING_ENABLED=true` a úprava formuláře.
+Ověření:
+
+```bash
+curl -I https://sandbox.jetoai.cz/
+ssh sokujici-vps 'sudo /usr/bin/php8.4 /var/www/universal-content-api/artisan sandbox:sync-html jetoai --dry-run'
+```
 
 ## SEO dohled
 
