@@ -21,8 +21,9 @@ moderace zůstávají beze změny.
 - Textový koncept se automaticky ukládá do `localStorage`
   (`jetoai-publish-wizard-v1`). Soubory se do localStorage neukládají.
 - Před OAuth se koncept uloží; po návratu na `/pridat?krok=3` se obnoví.
-- Pokud jsou účty vypnuté, krok 2 vysvětlí, že přihlášení není dostupné,
-  a nejde pokračovat. Nevzniká falešné ani obejité přihlášení.
+- Pokud jsou účty vypnuté, krok 2 vysvětlí, že přihlášení není dostupné.
+  Uživatel si může průvodce prohlédnout, ale odeslání zůstává zakázané.
+  Nevzniká falešné ani obejité přihlášení.
 - Pokud je zavřený submission gate (chybí Turnstile nebo auth), průvodce
   lze projít, ale odeslání je zakázané.
 - HTML varianta je viditelná a zobrazí exportní prompt, ale je označená

@@ -560,6 +560,11 @@ export function PublishingWizard({
               Přihlášení zatím není nakonfigurované. Účty se otevírají až po
               dokončení Google OAuth a ochrany proti botům. Napiš nám na{" "}
               <a href="mailto:info@jetoai.cz" className="underline">info@jetoai.cz</a>.
+              <div className="mt-4">
+                <button type="button" onClick={() => goTo(3)} className="btn-ghost text-sm">
+                  Prohlédnout si průvodce bez publikování
+                </button>
+              </div>
             </div>
           )}
           {errors.auth && <p className="mt-3 text-xs font-semibold text-rose-300">{errors.auth}</p>}
