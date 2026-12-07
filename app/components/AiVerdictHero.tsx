@@ -13,13 +13,13 @@ export function AiVerdictHero({ word, subtitle, explanation }: AiVerdictHeroProp
 
   return (
     <div className="flex flex-col items-center px-4 py-12 text-center sm:py-16">
-      <p
+      <h1
         className={`text-[6rem] font-extrabold leading-none tracking-tight sm:text-[9rem] md:text-[11rem] ${
           isYes ? "text-green-600" : "text-red-600"
         }`}
       >
         {word}
-      </p>
+      </h1>
       <p className="mt-4 text-2xl font-bold text-gray-900 sm:text-3xl">
         {subtitle}
       </p>
