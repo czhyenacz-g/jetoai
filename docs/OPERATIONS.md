@@ -139,15 +139,20 @@ Shrnutí:
 
 ## Zapnutí HTML hostingu
 
+Strategie: preferovat vlastní VPS se samostatnou sandbox doménou; externí
+izolovaný hosting je záložní varianta. Detail a vzorové hlavičky:
+[HTML_HOSTING.md](HTML_HOSTING.md).
+
 Bez těchto kroků zůstává vypnuto:
 
-1. Cloudflare R2 bucket pro verze souborů.
-2. Worker/statický hosting na **oddělené doméně** (např. `apps.jetoai.cz`).
-3. CSP sandbox a `X-Robots-Tag: noindex` i na této doméně.
-4. Karanténa, schvalování verzí, okamžitá deaktivace.
-5. Limity 1 MB / jeden soubor / žádná síť.
-6. Bezpečnostní testy úniku cookies, parent dokumentu a sítě.
-7. Teprve pak `NEXT_PUBLIC_HTML_HOSTING_ENABLED=true` a úprava formuláře.
+1. Rozhodnutí VPS vs. externí izolovaný hosting.
+2. Samostatná doména `sandbox.jetoai.cz` a DNS záznam.
+3. Nginx vhost bez PHP, samostatný Unix uživatel, read-only soubory.
+4. CSP sandbox a `X-Robots-Tag: noindex` i při přímém otevření.
+5. Karanténa mimo webroot, verzování, schvalovací skript, rollback.
+6. Limity 1 MB / jeden soubor / žádná síť.
+7. Bezpečnostní testy úniku cookies, parent dokumentu a sítě.
+8. Teprve pak `NEXT_PUBLIC_HTML_HOSTING_ENABLED=true` a úprava formuláře.
 
 ## SEO dohled
 
@@ -173,7 +178,7 @@ Bez těchto kroků zůstává vypnuto:
 
 ## Náklady a limity
 
-- Vercel hobby: 0 EUR, limity podle tarifu.
+- Vercel Pro: stávající placený tarif týmu, žádný nový výdaj.
 - UCA: stávající VPS, nový projekt nepřidává fixní náklad.
 - Cloudflare Turnstile: bezplatný tarif.
 - R2/Workers: bezplatné tarify s limity — před zapnutím ověřit ceník.

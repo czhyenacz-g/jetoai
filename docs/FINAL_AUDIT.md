@@ -1,7 +1,7 @@
 # Finalizační revize — 7. 12. 2026
 
 Produkce: `https://jetoai.cz`. Výchozí commit před revizí `9b0cfdf`,
-výsledný commit `9e36ae5` (Vercel deployment Ready).
+výsledný commit `32f6c7c` (Vercel deployment Ready).
 
 Stav po revizi: veřejné nahrávání je bezpečnostně zavřené do dodání
 Turnstile klíčů; čtení katalogu, témata, notifikace a evidence publikací
@@ -92,18 +92,15 @@ Ověřeno headless Chromiem přímo na produkci:
 - Denní limit 1/24 h je vynucený a otestovaný (druhé odeslání vrátilo 429).
 - Smazání výtvoru neobchází limit, protože ledger zůstává.
 
-## 9. Vercel Hobby a monetizace
+## 9. Vercel tarif a monetizace
 
-- Hobby je podle aktuálních Fair Use Guidelines jen pro osobní, nekomerční
-  použití. Reklama, affiliate odkazy, platby i placená práce jsou komerční.
-- Web už dnes obsahuje affiliate bannery Ronsoft a Dyson; to je riziko
-  pozastavení Hobby účtu.
-- Nejrychlejší bezpečné řešení: **Vercel Pro, 20 USD/měsíc** za deploying
-  seat (včetně 20 USD usage credit).
-- Alternativy: stávající VPS (0 USD navíc, ale ops), Cloudflare Pages/Workers
-  (free tier, ale migrace Next.js), jiný hosting s komerčním free tarifem.
-- Rozhodnutí a upgrade patří majiteli; agent nesmí zavést novou platbu bez
-  schválení. Detail: [HOSTING.md](HOSTING.md).
+- Ověřeno přes Vercel API: tým `czhyenacz-gs-projects` je na tarifu **Pro**
+  (`plan: pro`, billing `active`, 1 deploying seat, included 20 USD).
+  Projekt `jetoai` je k týmu přiřazený.
+- Původní předpoklad o Hobby byl chybný a byl opraven v `docs/HOSTING.md`.
+- Žádný upgrade není potřeba. Affiliate bannery ani budoucí platby nejsou
+  důvodem k obavě z Hobby omezení; platí běžné podmínky Pro tarifu.
+- Před platbami přesto zkontrolovat aktuální ceník a spending limit.
 
 ## 10. Search Console a Seznam
 
@@ -133,8 +130,7 @@ Ověřeno headless Chromiem přímo na produkci:
 1. Vytvořit Cloudflare Turnstile widget a nastavit oba klíče.
 2. Vytvořit Google OAuth klienta a implementovat účty podle dokumentace.
 3. Ověřit Google Search Console a Seznam, odeslat sitemapu.
-4. Rozhodnout Vercel Pro vs. jiný hosting před prvním příjmem.
-5. Zvážit dočasné vypnutí affiliate bannerů do vyřešení Hobby.
+4. Zkontrolovat spending limit Vercel Pro před prvním příjmem.
 6. Ověřit doručení notifikačního e-mailu a nastavit příjemce.
 7. Po Turnstile klíčích otevřít nahrávání a pozvat první tvůrce.
 8. Právní kontrola podmínek před platbami.
@@ -145,5 +141,4 @@ Ověřeno headless Chromiem přímo na produkci:
 - In-memory per-IP limit není globální; řešit Cloudflare/Upstash při růstu.
 - Pending média jsou veřejná přes URL; nejsou v katalogu.
 - Účty nejsou implementované; limity jsou zatím vázané na hash e-mailu.
-- Hobby hosting může být v rozporu s komerčním použitím.
 - Administrátorská moderace je ruční v UCA Filamentu.

@@ -79,7 +79,8 @@ V `tmp/` bylo 7 PNG (ChatGPT, 7. 12. 2026):
 
 ## Náklady
 
-- Vercel: stávající hobby projekt, bez nového fixního nákladu.
+- Vercel: stávající **Pro** tarif týmu `czhyenacz-gs-projects`, bez nového
+  fixního nákladu. Projekt `jetoai` je k němu přiřazený.
 - Doména: stávající.
 - Universal Content API: stávající VPS a MySQL, nový projekt nepřidává
   fixní náklad; roste jen disk a počet řádků.

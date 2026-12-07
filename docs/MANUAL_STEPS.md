@@ -37,11 +37,10 @@ Bez tohoto kroku je veřejné nahrávání záměrně zavřené.
 
 ## 4. Vercel a komerční provoz
 
-- [ ] Rozhodnout: Vercel Pro (20 USD/měsíc) vs. stávající VPS vs. jiný
-      hosting s komerčním tarifem.
-- [ ] Do rozhodnutí zvážit vypnutí affiliate bannerů
-      (`NEXT_PUBLIC_RONSOFT_ENABLED=false`).
-- [ ] Po přechodu znovu nasadit a ověřit produkci.
+- [x] Ověřeno: projekt `jetoai` je pod týmem na tarifu **Vercel Pro**.
+- [ ] Před prvním příjmem zkontrolovat spending limit a aktuální ceník.
+- [ ] Případný přechod na vlastní VPS řešit jako strategické rozhodnutí,
+      ne jako nutnost kvůli tarifu.
 
 Detail: [HOSTING.md](HOSTING.md).
 

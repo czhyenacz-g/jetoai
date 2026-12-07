@@ -116,10 +116,12 @@ větším provozem doporučujeme Cloudflare rate limiting.
 Dokud není hotové bezpečné úložiště, veřejné nahrávání HTML je zakázané.
 Plán:
 
-- Cloudflare R2 pro soubory, Workers nebo statický hosting na **oddělené
-  doméně** (např. `apps.jetoai.cz`).
-- Každá verze má vlastní neměnný objekt; veřejně dostupná je jen schválená
-  verze.
+- Preferovaně vlastní VPS se **samostatnou sandbox doménou**
+  (`sandbox.jetoai.cz`), nginx bez PHP a samostatným Unix uživatelem;
+  alternativou je externí izolovaný hosting. Detail:
+  [HTML_HOSTING.md](HTML_HOSTING.md).
+- Každá verze má vlastní neměnný adresář/objekt; veřejně dostupná je jen
+  schválená verze.
 - Serverové hlavičky CSP sandbox i na této doméně.
 - Limity: 1 MB, jeden soubor, žádné ZIP, žádné síťové požadavky.
 - Bez splnění těchto podmínek zůstává `NEXT_PUBLIC_HTML_HOSTING_ENABLED=false`.
