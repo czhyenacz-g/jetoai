@@ -1,9 +1,13 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { getCatalogApp } from "@/app/lib/catalog-live";
+import {
+  buildInterestNotification,
+  sendAdminNotification,
+} from "@/app/lib/notify";
 import { clientIp, rateLimit } from "@/app/lib/rate-limit";
 import { validateInterest, type InterestPayload } from "@/app/lib/submission";
 import { verifyTurnstile } from "@/app/lib/turnstile";
-import { createRecord, isUcaConfigured } from "@/app/lib/uca";
+import { countRecords, createRecord, isUcaConfigured } from "@/app/lib/uca";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -73,6 +77,26 @@ export async function POST(request: Request) {
   }
 
   try {
+    const pending = await countRecords("interests", "pending");
+    const maxPending = Number(process.env.MAX_PENDING_INTERESTS ?? 30);
+    if (pending >= maxPending) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Fronta poptávek je plná. Napiš nám prosím přímo na info@jetoai.cz.",
+        },
+        { status: 503 }
+      );
+    }
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: "Poptávky teď nejdou ověřit. Napiš přímo na info@jetoai.cz." },
+      { status: 503 }
+    );
+  }
+
+  try {
     const record = await createRecord("interests", {
       ...validation.value,
       appName: app.name,
@@ -82,6 +106,20 @@ export async function POST(request: Request) {
       createdAt: new Date().toISOString(),
       status: "new",
     });
+
+    after(() =>
+      sendAdminNotification(
+        buildInterestNotification({
+          recordId: record.id,
+          appName: app.name,
+          appSlug: app.slug,
+          type: validation.value.type,
+          offer: validation.value.offer,
+          contact: validation.value.contact,
+          message: validation.value.message,
+        })
+      )
+    );
 
     return NextResponse.json(
       {

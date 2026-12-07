@@ -121,24 +121,78 @@ export async function uploadMedia(
   return payload.data;
 }
 
+export type UcaListOptions = {
+  status?: "pending" | "approved" | "rejected";
+  filter?: Record<string, string>;
+  perPage?: number;
+  maxPages?: number;
+};
+
+export type UcaListResult = {
+  records: UcaRecord[];
+  total: number;
+};
+
+export async function listRecords(
+  collection: string,
+  options: UcaListOptions = {}
+): Promise<UcaListResult> {
+  const config = getUcaConfig();
+  if (!config) return { records: [], total: 0 };
+
+  const perPage = Math.min(50, Math.max(1, options.perPage ?? 50));
+  const maxPages = Math.max(1, options.maxPages ?? 1);
+  const all: UcaRecord[] = [];
+  let total = 0;
+
+  for (let page = 1; page <= maxPages; page += 1) {
+    const params = new URLSearchParams({
+      per_page: String(perPage),
+      page: String(page),
+    });
+    if (options.status) params.set("status", options.status);
+    for (const [key, value] of Object.entries(options.filter ?? {})) {
+      if (!/^[a-zA-Z0-9_]{1,64}$/.test(key)) continue;
+      params.set(`filter[${key}]`, String(value).slice(0, 191));
+    }
+
+    const payload = await ucaFetch<{
+      data: UcaRecord[];
+      meta?: { current_page?: number; last_page?: number; total?: number };
+    }>(
+      `/api/v1/projects/${encodeURIComponent(config.project)}/collections/${encodeURIComponent(collection)}/records?${params.toString()}`
+    );
+    all.push(...(payload.data ?? []));
+    total = payload.meta?.total ?? all.length;
+    const lastPage = payload.meta?.last_page ?? page;
+    if (page >= lastPage) break;
+  }
+
+  return { records: all, total };
+}
+
+export async function countRecords(
+  collection: string,
+  status?: UcaListOptions["status"]
+): Promise<number> {
+  const config = getUcaConfig();
+  if (!config) return 0;
+  const params = new URLSearchParams({ per_page: "1", page: "1" });
+  if (status) params.set("status", status);
+  const payload = await ucaFetch<{ meta?: { total?: number } }>(
+    `/api/v1/projects/${encodeURIComponent(config.project)}/collections/${encodeURIComponent(collection)}/records?${params.toString()}`
+  );
+  return payload.meta?.total ?? 0;
+}
+
 export async function listApprovedRecords(
   collection: string,
   maxPages = 4
 ): Promise<UcaRecord[]> {
-  const config = getUcaConfig();
-  if (!config) return [];
-
-  const all: UcaRecord[] = [];
-  for (let page = 1; page <= maxPages; page += 1) {
-    const payload = await ucaFetch<{
-      data: UcaRecord[];
-      meta?: { current_page?: number; last_page?: number };
-    }>(
-      `/api/v1/projects/${encodeURIComponent(config.project)}/collections/${encodeURIComponent(collection)}/records?status=approved&per_page=50&page=${page}`
-    );
-    all.push(...(payload.data ?? []));
-    const lastPage = payload.meta?.last_page ?? page;
-    if (page >= lastPage) break;
-  }
-  return all;
+  const { records } = await listRecords(collection, {
+    status: "approved",
+    perPage: 50,
+    maxPages,
+  });
+  return records;
 }

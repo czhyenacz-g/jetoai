@@ -1,8 +1,20 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { PUBLISHING } from "@/app/config/site";
 import { inspectUpload } from "@/app/lib/image-sniff";
-import { clientIp, rateLimit } from "@/app/lib/rate-limit";
 import {
+  buildSubmissionNotification,
+  sendAdminNotification,
+} from "@/app/lib/notify";
+import {
+  checkPublicationLimit,
+  getPublicationUsage,
+  publicationUserKey,
+  recordPublication,
+} from "@/app/lib/publication-limits";
+import { clientIp, rateLimit } from "@/app/lib/rate-limit";
+import { getSubmissionGate } from "@/app/lib/submission-gate";
+import {
+  parseTags,
   slugify,
   validateSubmission,
   type SubmissionPayload,
@@ -10,6 +22,7 @@ import {
 import { verifyTurnstile } from "@/app/lib/turnstile";
 import {
   UcaError,
+  countRecords,
   createRecord,
   isUcaConfigured,
   uploadMedia,
@@ -26,6 +39,22 @@ function value(form: FormData, name: string): string {
 }
 
 export async function POST(request: Request) {
+  const gate = getSubmissionGate();
+  if (!gate.open) {
+    return NextResponse.json({ ok: false, error: gate.reason }, { status: 503 });
+  }
+
+  const declaredLength = Number(request.headers.get("content-length") ?? 0);
+  if (
+    Number.isFinite(declaredLength) &&
+    declaredLength > PUBLISHING.maxTotalUploadBytes + 500_000
+  ) {
+    return NextResponse.json(
+      { ok: false, error: "Soubory jsou celkem moc velké (limit 4 MB)." },
+      { status: 413 }
+    );
+  }
+
   const ip = clientIp(request);
   const limit = rateLimit(`submission:${ip}`, 3, 60 * 60 * 1000);
   if (!limit.allowed) {
@@ -55,7 +84,13 @@ export async function POST(request: Request) {
 
   const turnstileToken = value(form, "cf-turnstile-response");
   const turnstile = await verifyTurnstile(turnstileToken, ip === "unknown" ? undefined : ip);
-  if (turnstile === "failed") {
+  const turnstileRequired = Boolean(
+    process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && process.env.TURNSTILE_SECRET_KEY
+  );
+  if (
+    (turnstileRequired && turnstile !== "ok") ||
+    (!turnstileRequired && turnstile === "failed")
+  ) {
     return NextResponse.json(
       { ok: false, error: "Ověření proti botům neprošlo. Obnov stránku a zkus to znovu." },
       { status: 400 }
@@ -152,6 +187,61 @@ export async function POST(request: Request) {
     }
   }
 
+  const totalBytes =
+    cover.size +
+    screenshots.reduce((sum, file) => sum + file.size, 0) +
+    (gif instanceof File ? gif.size : 0);
+  if (totalBytes > PUBLISHING.maxTotalUploadBytes) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error:
+          "Soubory jsou celkem moc velké. Hosting má limit 4 MB na jedno odeslání — zmenši prosím obrázky.",
+        fields: { cover: "Zmenši obrázky nebo odeber screenshoty." },
+      },
+      { status: 413 }
+    );
+  }
+
+  const userKey = publicationUserKey(validation.value.authorEmail);
+  let usage: Awaited<ReturnType<typeof getPublicationUsage>>;
+  try {
+    usage = await getPublicationUsage(userKey);
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: "Evidenci publikací teď nejde ověřit. Zkus to za chvíli." },
+      { status: 503 }
+    );
+  }
+
+  const limitCheck = checkPublicationLimit(usage);
+  if (!limitCheck.ok) {
+    return NextResponse.json(
+      { ok: false, error: limitCheck.reason },
+      { status: usage.usedToday >= usage.dailyLimit ? 429 : 403 }
+    );
+  }
+
+  try {
+    const pending = await countRecords("apps", "pending");
+    const maxPending = Number(process.env.MAX_PENDING_SUBMISSIONS ?? 40);
+    if (pending >= maxPending) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Fronta ke kontrole je plná. Zkus to prosím později — chráníme tím kvalitu moderace.",
+        },
+        { status: 503 }
+      );
+    }
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: "Frontu moderace teď nejde ověřit. Zkus to za chvíli." },
+      { status: 503 }
+    );
+  }
+
   try {
     const record = await createRecord("apps", {
       ...validation.value,
@@ -184,10 +274,50 @@ export async function POST(request: Request) {
       );
     }
 
+    try {
+      await recordPublication({
+        userKey,
+        appSlug: slugify(validation.value.name),
+        appRecordId: record.id,
+        usage,
+      });
+    } catch {
+      console.error("Publication ledger write failed", record.id);
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Výtvor se uložil, ale evidenci publikací se nepodařilo zapsat. Napiš nám na info@jetoai.cz.",
+        },
+        { status: 502 }
+      );
+    }
+
+    const remainingFree = Math.max(0, usage.remainingFree - 1);
+    const tags = parseTags(validation.value.tags);
+
+    after(() =>
+      sendAdminNotification(
+        buildSubmissionNotification({
+          recordId: record.id,
+          name: validation.value.name,
+          kind: validation.value.kind,
+          category: validation.value.category,
+          authorName: validation.value.authorName,
+          authorEmail: validation.value.authorEmail,
+          appUrl: validation.value.appUrl,
+          videoUrl: validation.value.videoUrl,
+          tags,
+          remainingFree,
+        })
+      )
+    );
+
     return NextResponse.json(
       {
         ok: true,
         id: record.id,
+        remainingFree,
         message:
           "Díky! Výtvor je v karanténě a čeká na kontrolu. Ozveme se na e-mail, který jsi uvedl.",
       },

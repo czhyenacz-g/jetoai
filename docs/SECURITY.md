@@ -69,11 +69,39 @@ V `next.config.ts`:
 - Honeypot pole `website`.
 - In-memory rate limit: 3 příspěvky za hodinu, 5 poptávek za hodinu na IP.
   Není globální (serverless), ale doplňuje UCA throttle.
-- Volitelný Cloudflare Turnstile; při nastavení klíčů je ověření povinné
-  (fail closed).
-- Maximálně jedna nová publikace za 24 h na tvůrce je připravená
-  v konfiguraci, ale bez účtů ji nelze vynutit. Dnes platí zaváděcí režim.
+- **Veřejné nahrávání je zavřené, dokud nejsou Turnstile klíče.** Gate
+  vyžaduje UCA + oba Turnstile klíče; v produkci `SUBMISSIONS_OPEN=true`
+  bez Turnstile nic neotevře.
+- Po nastavení klíčů je ověření povinné (fail closed) a widget je na klientu.
+- Denní limit 1 publikace na tvůrce je vynucený evidencí `publication_ledger`.
+- Globální strop fronty: 40 pending příspěvků a 30 pending poptávek; chrání
+  UCA a moderaci před zahlcením.
+- Maximální celková velikost souborů v jednom requestu je 4 MB (limit
+  Vercel serverless). Jednotlivé limity jsou nižší.
 - Duplicitní odeslání chrání disabled stav tlačítka a serverový rate limit.
+
+### Co ještě není globální
+
+In-memory limit je per instance. Skutečné globální IP limity a WAF je
+potřeba řešit na Cloudflare (Rate limiting rules / WAF) nebo Upstash.
+UCA má vlastní throttle: records-create 30/min a media-upload 10/min na
+token. Pro první provoz to spolu s Turnstile a stropem fronty stačí; před
+větším provozem doporučujeme Cloudflare rate limiting.
+
+## Universal Content API
+
+- Token `jetoai-web-minimal` má jen `records:read`, `records:create`,
+  `media:upload`. Starý širší token byl revokován.
+- Kolekce:
+  - `apps` — public, ruční schválení; média jsou veřejná po uploadu.
+  - `interests` — private, obsahuje kontakt zájemce.
+  - `publication_ledger` — private, jen hash uživatele a metadata publikace.
+  - ochrana: token projektu A nesmí číst projekt B; ověřeno testem.
+- Bez tokenu vrací records endpoint `401`; token jiného projektu `404`.
+- UCA limity: records-create 30/min, media-upload 10/min na token.
+- Pending média jsou dostupná přes veřejnou URL (náhodné id/code), ale
+  záznam není v katalogu. Do formuláře je vloženo upozornění, aby tvůrci
+  neposílali citlivé snímky.
 
 ## Účty (připraveno, vypnuto)
 

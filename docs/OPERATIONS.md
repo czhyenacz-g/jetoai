@@ -15,7 +15,14 @@ Volitelné:
 
 | Proměnná | Význam |
 |---|---|
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY` | zapne ochranu formulářů |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY` | zapne ochranu formulářů **a otevře veřejné nahrávání** |
+| `SUBMISSIONS_OPEN` | `false` zavře nahrávání; `true` v produkci bez Turnstile nic neotevře |
+| `RESEND_API_KEY` | interní notifikace přes Resend |
+| `NOTIFY_EMAIL_FROM` | odesílatel, výchozí `JeToAI.cz <jetoai@gembl.cz>` |
+| `NOTIFY_EMAIL_TO` | příjemci notifikací, výchozí `hynek@darbujan.com` |
+| `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | meta tag pro Google Search Console |
+| `MAX_PENDING_SUBMISSIONS` | globální strop fronty příspěvků (výchozí 40) |
+| `MAX_PENDING_INTERESTS` | globální strop fronty poptávek (výchozí 30) |
 | `NEXT_PUBLIC_FREE_PUBLICATIONS` | počet publikací zdarma |
 | `NEXT_PUBLIC_PUBLICATION_PRICE_CENTS` | cena v centech |
 | `NEXT_PUBLIC_PUBLISHING_LAUNCH_FREE` | zaváděcí režim |
@@ -35,13 +42,30 @@ Projekt a kolekce už existují. Pokud by se znovu zakládaly:
 2. Kolekce:
    - `apps`: public, `auto_approve = false`.
    - `interests`: private, `auto_approve = false`.
-3. API token `jetoai-web` se scopes:
-   `records:read`, `records:create`, `records:update`,
-   `media:upload`, `media:read`, `media:delete`.
+   - `publication_ledger`: private, `auto_approve = true` (evidence publikací).
+3. API token `jetoai-web-minimal` se **minimálními** scopes:
+   `records:read`, `records:create`, `media:upload`.
+   Token neumí mazat, publikovat ani moderovat. Moderace jde přes Filament.
 4. Token ulož do `.env.local` a do Vercelu. Plain hodnota se zobrazí jen
    jednou.
 
 Rotace tokenu: vytvoř nový token, nasaď env, ověř provoz, starý revokuj.
+Starý širší token `jetoai-web` byl 7. 12. 2026 revokován.
+
+### Veřejné nahrávání
+
+Veřejné nahrávání je **zavřené**, dokud nejsou nastavené Turnstile klíče.
+`app/lib/submission-gate.ts` vyžaduje UCA + oba Turnstile klíče. V produkci
+`SUBMISSIONS_OPEN=true` bez Turnstile nic neotevře; v developmentu umožní
+testování. Formulář jde i při zavřeném nahrávání použít pro koncept.
+
+### Notifikace
+
+`RESEND_API_KEY` + `NOTIFY_EMAIL_TO` zapnou interní e-maily pro nové
+příspěvky a poptávky. Odesílatel je na ověřené doméně `gembl.cz` (stejný
+Resend účet jako gembl.cz / NO CRY GAMES). Notifikace nikdy nechodí
+uživatelům a obsahují jen údaje potřebné k moderaci. E-mail příjemce se
+nikdy neloguje.
 
 ## Vercel
 
@@ -50,9 +74,15 @@ cd /srv/projects/jetoai
 vercel env add UCA_BASE_URL production
 vercel env add UCA_PROJECT_SLUG production
 vercel env add UCA_API_TOKEN production
+vercel env add RESEND_API_KEY production
+vercel env add NOTIFY_EMAIL_FROM production
+vercel env add NOTIFY_EMAIL_TO production
+vercel env add NEXT_PUBLIC_TURNSTILE_SITE_KEY production
+vercel env add TURNSTILE_SECRET_KEY production
 ```
 
-Po změně env je potřeba nový deployment.
+Po změně env je potřeba nový deployment. Stejné proměnné nastav i pro
+Preview a Development, jinak preview buildy nemají notifikace a Turnstile.
 
 ## Deployment
 
@@ -86,18 +116,20 @@ Viz [PUBLISHING.md](PUBLISHING.md). Admin:
 
 Dnes **není implementováno** — jsou jen feature flagy a texty. Bez
 credentials by to byla nefunkční integrace, což záměrně neděláme.
+Přesný postup včetně redirect URI, scopes a bezpečnostních kroků je v
+[docs/GOOGLE_OAUTH.md](GOOGLE_OAUTH.md).
 
-Postup při zapnutí:
+Shrnutí:
 
-1. V Google Cloud Console vytvoř OAuth 2.0 Web Client.
-2. Redirect URI: `https://jetoai.cz/api/auth/google/callback`.
-3. Nastav `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET`
-   (náhodný 32+ bajtů) a `NEXT_PUBLIC_ACCOUNTS_ENABLED=true`.
-4. Implementuj routy `login`/`callback`/`logout` s `state` + PKCE,
-   HMAC session cookie (`httpOnly`, `secure`, `SameSite=Lax`).
-5. Uživatele ukládej do privátní UCA kolekce `users` (nebo vlastní DB).
-6. Ověř, že nejde editovat cizí výtvor, a doplň limity publikací.
-7. Teprve pak zapni požadavek přihlášení u formuláře.
+1. Google Cloud → OAuth consent screen (External, scopes openid/email/profile).
+2. OAuth Web Client s redirect URI
+   `https://jetoai.cz/api/auth/google/callback`.
+3. `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET`,
+   `NEXT_PUBLIC_ACCOUNTS_ENABLED=true`.
+4. Implementovat login/callback/logout se `state` + PKCE a HMAC session.
+5. Uživatele do privátní UCA kolekce `users`, klíč `google:<sub>`.
+6. Napojit `publicationUserKey` na Google `sub` a otestovat limity.
+7. Teprve pak vyžadovat přihlášení u formuláře.
 
 ## Zapnutí Turnstile
 

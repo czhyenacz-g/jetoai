@@ -59,7 +59,11 @@ npm run seo:audit https://jetoai.cz
 - [App Standard](docs/APP_STANDARD.md)
 - [Monetizace](docs/MONETIZATION.md)
 - [Provoz](docs/OPERATIONS.md)
+- [Google OAuth](docs/GOOGLE_OAUTH.md)
+- [Search Console a Seznam](docs/SEO_VERIFICATION.md)
+- [Hosting a komerční podmínky](docs/HOSTING.md)
 - [Roadmapa](docs/ROADMAP.md)
+- [Finalizační audit](docs/FINAL_AUDIT.md)
 - [Vize tržiště](docs/AI_MARKETPLACE_VISION.md)
 
 ## Stav

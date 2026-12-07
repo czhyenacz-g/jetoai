@@ -26,8 +26,23 @@
 - Screenshot: 2 MB, max. 3 soubory.
 - GIF: 5 MB, jen skutečný GIF.
 - HTML: 1 MB, jeden soubor — **nepřijímá se**, dokud není izolovaný hosting.
-- Denní limit publikací: 1 na tvůrce (připraveno; bez účtů nevynutitelné).
+- Celkem soubory v jednom requestu: **4 MB** (limit Vercel serverless funkce).
+- Denní limit publikací: 1 na tvůrce (vynucený evidencí).
 - Rate limit serveru: 3 příspěvky / hodina / IP, 5 poptávek / hodina / IP.
+- Globální strop fronty: 40 pending příspěvků, 30 pending poptávek.
+- Veřejné nahrávání je zavřené, dokud nejsou nastavené Turnstile klíče.
+
+### Bezpečnostní gate
+
+`app/lib/submission-gate.ts` otevře nahrávání jen při splnění:
+
+- UCA je nakonfigurované,
+- `NEXT_PUBLIC_TURNSTILE_SITE_KEY` i `TURNSTILE_SECRET_KEY` jsou nastavené,
+- `SUBMISSIONS_OPEN` není `false`.
+
+V produkci `SUBMISSIONS_OPEN=true` bez Turnstile **nic neotevře**. Tím je
+splněn požadavek, aby do dokončení bot ochrany neběželo nekontrolované
+anonymní nahrávání.
 
 ## UCA kolekce
 
@@ -74,6 +89,42 @@ Cover je povinný; bez něj se záznam v katalogu nezobrazí.
 Data: `appSlug`, `appName`, `authorSlug`, `type`, `offer`, `message`,
 `contact` (privátní), `consent`, `createdAt`, `status`.
 
+### `publication_ledger`
+
+`auto_approve = true`, `visibility = private`.
+
+Eviduje každou úspěšně odeslanou publikaci, i když se později smaže. Tím
+brání obcházení limitu smazáním výtvoru. Data:
+
+```json
+{
+  "userKey": "email:<sha256> (později google:<sub>)",
+  "appSlug": "…",
+  "appRecordId": 123,
+  "createdAt": "ISO",
+  "tier": "free|launch|paid",
+  "source": "jetoai-web"
+}
+```
+
+- První tři publikace jsou `free`.
+- Během zaváděcího režimu se další evidují jako `launch`.
+- Po vypnutí zaváděcího režimu čtvrtá publikace vyžaduje další postup
+  (platby zatím nejsou spuštěné).
+- Denní limit 1 publikace je vynucený z `createdAt`.
+- Uživatel je zatím identifikovaný hashem e-mailu; po aktivaci účtů se
+  použije stabilní Google `sub`. E-mail se do ledgeru neukládá.
+
+Token pro web má jen `records:read`, `records:create`, `media:upload`.
+Nemůže mazat, moderovat ani publikovat média.
+
+## Veřejnost obrázků
+
+Příspěvky se ukládají do veřejné kolekce `apps`. Obrázky jsou po uploadu
+dostupné přes veřejnou URL (bez metadat, UCA je re-encoduje). Do formuláře
+proto patří upozornění, aby tvůrci neposílali citlivé snímky. Pending záznam
+se v katalogu nezobrazí, dokud ho moderátor neschválí.
+
 ## Stavy moderace
 
 | Stav | Význam | Veřejně? |
@@ -113,10 +164,10 @@ Dnes se HTML nepřijímá. Až bude, kontroluj ho jen v sandboxované doméně.
 ## Co chybí
 
 - Účty tvůrců a správa vlastních výtvorů (Google OAuth).
-- Přesné počítadlo zbývajících publikací.
+- Uživatelské počítadlo zbývajících publikací (ledger běží, UI se objeví s účty).
 - Platby za další publikace.
-- Automatické e-mailové notifikace.
 - Record-level ACL v UCA (dnes izolace po projektech, ne po uživatelích).
 - Veřejné nahrávání HTML a jeho karanténa na oddělené doméně.
+- E-mailové notifikace pro autora po schválení (interní notifikace už běží).
 
 Postup zapnutí je v [OPERATIONS.md](OPERATIONS.md).

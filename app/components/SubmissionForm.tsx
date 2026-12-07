@@ -119,7 +119,15 @@ function Field({
 const inputClass =
   "w-full rounded-xl border border-white/10 bg-bg px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-accent/60 focus:outline-none";
 
-export function SubmissionForm({ turnstileSiteKey }: { turnstileSiteKey?: string }) {
+export function SubmissionForm({
+  turnstileSiteKey,
+  open = true,
+  closedReason,
+}: {
+  turnstileSiteKey?: string;
+  open?: boolean;
+  closedReason?: string;
+}) {
   const [state, setState] = useState<FormState>(INITIAL);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
@@ -211,6 +219,14 @@ export function SubmissionForm({ turnstileSiteKey }: { turnstileSiteKey?: string
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (status === "sending") return;
+    if (!open) {
+      setStatus("error");
+      setMessage(
+        closedReason ??
+          "Přijímání výtvorů je dočasně pozastavené. Napiš nám na info@jetoai.cz."
+      );
+      return;
+    }
     const form = formRef.current;
     if (!form) return;
 
@@ -228,6 +244,7 @@ export function SubmissionForm({ turnstileSiteKey }: { turnstileSiteKey?: string
         error?: string;
         message?: string;
         fields?: Record<string, string>;
+        remainingFree?: number;
       };
       if (!response.ok || !payload.ok) {
         setStatus("error");
@@ -240,7 +257,13 @@ export function SubmissionForm({ turnstileSiteKey }: { turnstileSiteKey?: string
         return;
       }
       setStatus("success");
-      setMessage(payload.message ?? "Výtvor čeká na kontrolu. Díky!");
+      setMessage(
+        `${payload.message ?? "Výtvor čeká na kontrolu. Díky!"}${
+          typeof payload.remainingFree === "number"
+            ? ` Zbývající bezplatné publikace: ${payload.remainingFree}.`
+            : ""
+        }`
+      );
       window.localStorage.removeItem(DRAFT_KEY);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
@@ -555,11 +578,18 @@ export function SubmissionForm({ turnstileSiteKey }: { turnstileSiteKey?: string
           </Field>
         </div>
 
+        <div className="rounded-2xl border border-white/10 bg-bg/60 p-4 text-xs leading-relaxed text-muted">
+          <strong className="text-ink">Celkem max. 4 MB</strong> na jedno
+          odeslání (limit hostingu). Obrázky se ukládají do veřejné kolekce a po
+          schválení se zobrazí v katalogu — neposílej nic citlivého. Metadata
+          včetně GPS se při zpracování odstraňují.
+        </div>
+
         <Field
           label="Animovaná ukázka (GIF)"
           htmlFor="gif"
           error={errors.gif}
-          hint="Nepovinné, max. 5 MB. GIF se zobrazí mezi screenshoty. Podporu animací ověřujeme."
+          hint="Nepovinné, max. 5 MB (ale celkem do 4 MB). GIF se zobrazí mezi screenshoty. Podporu animací ověřujeme."
         >
           <input
             id="gif"
@@ -792,10 +822,14 @@ export function SubmissionForm({ turnstileSiteKey }: { turnstileSiteKey?: string
 
         <button
           type="submit"
-          disabled={status === "sending"}
+          disabled={status === "sending" || !open}
           className="btn-primary w-full text-base disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {status === "sending" ? "Odesílám ke kontrole…" : "Odeslat výtvor ke kontrole"}
+          {!open
+            ? "Přijímání je dočasně pozastavené"
+            : status === "sending"
+              ? "Odesílám ke kontrole…"
+              : "Odeslat výtvor ke kontrole"}
         </button>
         <p className="text-center text-xs leading-relaxed text-muted">
           Odesláním se výtvor dostane do karantény. Zveřejníme ho až po ruční

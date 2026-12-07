@@ -7,3 +7,5 @@ node_modules/
 
 # lokální grafické podklady a scratchpad
 tmp/
+
+!.env.example

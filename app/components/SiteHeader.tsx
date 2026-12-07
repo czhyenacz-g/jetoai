@@ -112,7 +112,7 @@ export function SiteHeader() {
       {open && (
         <div
           id="mobile-menu"
-          className="border-t border-white/10 bg-bg px-4 pb-6 pt-4 lg:hidden"
+          className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto border-t border-white/10 bg-bg px-4 pb-10 pt-4 lg:hidden"
         >
           <nav className="flex flex-col gap-1" aria-label="Mobilní navigace">
             {NAV_LINKS.map((link) => (

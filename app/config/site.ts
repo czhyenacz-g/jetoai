@@ -231,6 +231,11 @@ export const PUBLISHING = {
   maxGifBytes: 5 * 1024 * 1024,
   maxHtmlBytes: 1 * 1024 * 1024,
   maxScreenshots: 3,
+  /**
+   * Vercel serverless funkce mají limit velikosti requestu (4,5 MB).
+   * Držíme se bezpečně pod ním, aby se soubory neposílaly zbytečně.
+   */
+  maxTotalUploadBytes: 4 * 1024 * 1024,
 } as const;
 
 export const FEATURES = {

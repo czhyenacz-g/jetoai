@@ -3,8 +3,9 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/app/components/Breadcrumbs";
 import { SubmissionForm } from "@/app/components/SubmissionForm";
 import { CopyText } from "@/app/components/CopyText";
-import { FEATURES, PUBLISHING, PUBLISHING_RULES } from "@/app/config/site";
+import { PUBLISHING, PUBLISHING_RULES } from "@/app/config/site";
 import { EXPORT_PROMPT } from "@/app/lib/app-standard";
+import { getSubmissionGate } from "@/app/lib/submission-gate";
 
 export const metadata: Metadata = {
   title: "Přidat aplikaci nebo hru",
@@ -13,8 +14,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/pridat" },
 };
 
+export const dynamic = "force-dynamic";
+
 export default function AddAppPage() {
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  const gate = getSubmissionGate();
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
@@ -32,18 +36,22 @@ export default function AddAppPage() {
         </p>
       </div>
 
-      {!FEATURES.uca && (
+      {!gate.open && (
         <div className="mt-6 rounded-2xl border border-amber-300/50 bg-amber-400/10 p-4 text-sm text-amber-100">
-          <strong>Přijímání výtvorů je dočasně pozastavené.</strong> Úložiště není
-          nakonfigurované. Napiš nám na{" "}
-          <a href="mailto:info@jetoai.cz" className="underline">info@jetoai.cz</a> a
-          domluvíme se.
+          <strong>Přijímání výtvorů je dočasně pozastavené.</strong>{" "}
+          {gate.reason}{" "}
+          <a href="mailto:info@jetoai.cz" className="underline">info@jetoai.cz</a>.
+          Formulář můžeš dál používat pro přípravu a uložení konceptu.
         </div>
       )}
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[1.55fr_1fr] lg:items-start">
         <div>
-          <SubmissionForm turnstileSiteKey={turnstileSiteKey} />
+          <SubmissionForm
+            turnstileSiteKey={turnstileSiteKey}
+            open={gate.open}
+            closedReason={gate.open ? undefined : gate.reason}
+          />
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-24">

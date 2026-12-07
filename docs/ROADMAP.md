@@ -17,6 +17,10 @@
 | SEO metadata, JSON-LD, sitemap, robots | hotovo |
 | Read-only SEO audit + týdenní workflow | hotovo |
 | Bezpečnostní hlavičky a testy | hotovo |
+| Evidence publikací (první 3 zdarma) | hotovo, UCA ledger |
+| Interní e-mailové notifikace | hotovo, Resend |
+| Turnstile integrace + gate | hotovo, čeká na klíče |
+| Produkční audit 37 stránek × 2 viewporty | hotovo, 0 chyb |
 | Dokumentace | hotovo |
 
 ## Čeká na konfiguraci
@@ -24,8 +28,9 @@
 | Funkce | Blokuje | Akceptační kritérium |
 |---|---|---|
 | Účty tvůrců (Google) | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET` | přihlášení, profil, vlastní výtvory, odhlášení |
-| Turnstile | Cloudflare klíče | bez tokenu server odmítne |
-| E-mailové notifikace | SMTP/Resend a doména | nový příspěvek/poptávka pošle e-mail |
+| Turnstile | Cloudflare klíče | bez tokenu server odmítne; veřejné nahrávání se otevře až s klíči |
+| Google Search Console | ověřovací token | property ověřená, sitemap odeslaná |
+| Vercel Pro / jiný hosting | rozhodnutí majitele | komerční provoz v souladu s podmínkami |
 | HTML hosting | R2/Workers, oddělená doména | bezpečnostní testy projdou |
 
 ## Záměrně vypnuto
