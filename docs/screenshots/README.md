@@ -39,6 +39,7 @@ Moderace je popsaná v `docs/PUBLISHING.md`.
 | `wizard-5-desktop.webp` / `wizard-5-mobile.webp` | krok 5 – Kategorie a popis |
 | `wizard-6-desktop.webp` / `wizard-6-mobile.webp` | krok 6 – Náhled a odeslání |
 
-Screenshoty vznikly lokálně se simulovanou přihlášenou identitou, aby byly
-vidět i kroky za přihlášením. Produkčně jsou tyto kroky dostupné až po
-dodání Google OAuth credentials.
+Screenshoty kroků 2–6 vznikly lokálně se simulovanou identitou, aby byly
+vidět i kroky za přihlášením. Produkce bez Google OAuth credentials zobrazí
+krok 2 jako vysvětlení, že přihlášení ještě není dostupné; kroky 3–6 lze
+prohlédnout, ale odeslání je vypnuté.
