@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kvíz: Je to AI? — JeToAI.cz</title>
+<style>
+  :root{
+    color-scheme:dark;
+    --bg:#040d10;--surface:#071a20;--surface2:#0b2730;--line:rgba(190,242,100,.16);
+    --text:#f2fff8;--muted:#9fc4bb;--accent:#22d3ee;--accent2:#84cc16;--accent3:#bef264;
+    --ok:#bef264;--bad:#fb7185;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 520px at 50% -20%, rgba(34,211,238,.26), transparent 70%),
+      radial-gradient(700px 500px at 100% 10%, rgba(132,204,22,.16), transparent 70%),
+      var(--bg);
+    padding:18px;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:19px}
+  .dot{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 30px rgba(34,211,238,.45);font-size:18px;color:#04202a}
+  .brand span{background:linear-gradient(90deg,var(--accent),var(--accent3));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+  .card{background:linear-gradient(160deg,rgba(34,211,238,.08),transparent 55%),var(--surface);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,30px);box-shadow:0 30px 80px -50px rgba(34,211,238,.6)}
+  .progress{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+  .progress .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;flex:1}
+  .progress .bar > i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .35s ease}
+  .progress .num{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .kicker{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:800;margin-bottom:8px}
+  h1{font-size:clamp(22px,4vw,30px);line-height:1.25;letter-spacing:-.025em;margin:0 0 18px}
+  .options{display:grid;gap:10px;margin:0 0 6px;padding:0;list-style:none}
+  .option{width:100%;text-align:left;font:inherit;font-size:15px;line-height:1.45;color:var(--text);background:#03161c;border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;transition:border-color .18s,background .18s,transform .15s}
+  .option:hover:not(:disabled){border-color:rgba(34,211,238,.65);background:rgba(34,211,238,.08);transform:translateY(-1px)}
+  .option:disabled{cursor:default;opacity:1}
+  .option .letter{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:900;background:rgba(255,255,255,.07);color:var(--muted)}
+  .option.correct{border-color:rgba(190,242,100,.7);background:rgba(132,204,22,.14)}
+  .option.correct .letter{background:var(--ok);color:#0a1a05}
+  .option.wrong{border-color:rgba(251,113,133,.65);background:rgba(251,113,133,.12)}
+  .option.wrong .letter{background:var(--bad);color:#24070b}
+  .option.dim{opacity:.55}
+  .explain{margin-top:16px;border-left:3px solid var(--accent);background:rgba(34,211,238,.07);border-radius:0 12px 12px 0;padding:12px 15px;font-size:14px;line-height:1.6;color:#d8f7ef}
+  .explain strong{color:var(--accent3)}
+  .actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+  .actions .score{font-size:13px;color:var(--muted)}
+  .actions .score strong{color:var(--text);font-size:17px}
+  button.next{border:0;border-radius:12px;padding:12px 22px;font:inherit;font-weight:800;cursor:pointer;color:#04202a;background:linear-gradient(100deg,var(--accent2),var(--accent));box-shadow:0 12px 34px -14px rgba(34,211,238,.8);transition:transform .15s}
+  button.next:hover{transform:translateY(-1px)}
+  .intro h2{font-size:clamp(26px,5vw,38px);letter-spacing:-.04em;margin:0 0 10px}
+  .intro h2 span{background:linear-gradient(90deg,var(--accent),var(--accent3));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .intro p{color:var(--muted);line-height:1.65;font-size:15px;margin:0 0 20px}
+  .intro ul{color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 22px;padding-left:20px}
+  .result .big{font-size:clamp(46px,10vw,72px);font-weight:900;letter-spacing:-.05em;line-height:1;background:linear-gradient(100deg,var(--accent3),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent;margin:4px 0 8px}
+  .result h2{margin:0;font-size:24px}
+  .result p{color:var(--muted);line-height:1.6}
+  .review{margin-top:20px;border-top:1px solid var(--line);padding-top:16px;display:grid;gap:10px}
+  .review .item{font-size:13px;line-height:1.5;color:var(--muted);border-left:2px solid var(--bad);padding-left:10px}
+  .review .item.ok{border-color:var(--ok)}
+  .review .item strong{color:var(--text)}
+  .hidden{display:none!important}
+  .note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:14px;text-align:center}
+   @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="dot">🧠</div>Kvíz <span>Je to AI?</span></div>
+    <div class="tag">10 otázek · asi 2 minuty</div>
+  </header>
+
+  <main class="card" id="app" aria-live="polite" aria-label="Kvíz: Je to AI?">
+    <section class="intro" id="intro">
+      <div class="kicker">Kritické myšlení</div>
+      <h2>Poznáš AI <span>obsah?</span></h2>
+      <p>Deset otázek o tom, jak fungují AI obrázky, videa a texty — a kde jsou limity detektorů. Nejde o test znalostí programování, ale o selský rozum a ověřování zdrojů.</p>
+      <ul>
+        <li>Po každé odpovědi uvidíš vysvětlení.</li>
+        <li>Na konci dostaneš skóre a přehled odpovědí.</li>
+        <li>Kvíz není detektor. Učí přemýšlet o kontextu.</li>
+      </ul>
+      <button class="next" id="startBtn">Spustit kvíz</button>
+    </section>
+
+    <section id="question" class="hidden">
+      <div class="progress"><div class="bar"><i id="progressBar"></i></div><span class="num" id="progressNum">1 / 10</span></div>
+      <div class="kicker" id="qKicker">Otázka 1</div>
+      <h1 id="qText"></h1>
+      <ul class="options" id="options"></ul>
+      <div class="explain hidden" id="explain"></div>
+      <div class="actions">
+        <div class="score">Skóre <strong id="scoreNow">0</strong></div>
+        <button class="next hidden" id="nextBtn">Další otázka →</button>
+      </div>
+    </section>
+
+    <section id="result" class="result hidden">
+      <div class="kicker">Výsledek</div>
+      <h2 id="resultTitle">Hotovo!</h2>
+      <div class="big" id="resultScore">0 / 10</div>
+      <p id="resultText"></p>
+      <div class="review" id="review"></div>
+      <div class="actions"><button class="next" id="againBtn">Zkusit znovu</button></div>
+    </section>
+  </main>
+  <p class="note">Kvíz běží celý v prohlížeči, odpovědi se nikam neposílají ani neukládají.</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const QUESTIONS = [
+    {
+      q: "Jaký je nejspolehlivější první krok, když chceš zjistit, jestli je fotka z AI?",
+      options: ["Spustit jeden AI detektor", "Najít původní zdroj a kontext", "Spočítat prsty na rukou", "Zeptat se jiné AI, co si myslí"],
+      correct: 1,
+      explain: "Detektory dávají pravděpodobnostní odhad. Nejsilnější je dohledat původní zdroj, datum a kontext, ve kterém fotka vznikla."
+    },
+    {
+      q: "Detektor ukáže „92 % AI“. Co to znamená?",
+      options: ["S jistotou jde o AI", "Je to pravděpodobnostní odhad, ne důkaz", "Fotka je určitě pravá", "Detektor měří kvalitu fotky"],
+      correct: 1,
+      explain: "Číslo je výstup modelu, který se může mýlit. Nikdy ho neber jako jediný důkaz — vždy ho porovnej s dalšími informacemi."
+    },
+    {
+      q: "Který znak se u generovaných obrázků často objevuje?",
+      options: ["Nesmyslný nebo rozmazaný text", "Příliš dokonalé pozadí", "Chybějící stíny", "Všechny uvedené mohou být signál"],
+      correct: 3,
+      explain: "Nesmyslný text, podivné detaily rukou, nekonzistentní stíny nebo příliš hladká kůže mohou být signál. Ale každý z nich se objevuje i u skutečných fotek."
+    },
+    {
+      q: "Když text napsala AI, je automaticky dezinformace?",
+      options: ["Ano, vždy", "Ne, záleží na obsahu a zdrojích", "Jen když je delší než odstavec", "Ano, pokud obsahuje čísla"],
+      correct: 1,
+      explain: "AI je nástroj. Dezinformaci dělá obsah, záměr a chybějící ověření — ne samotná skutečnost, že text vznikl s pomocí AI."
+    },
+    {
+      q: "Co nejvíc pomůže u podezřelého videa?",
+      options: ["Zpomalit ho a dívat se na detaily", "Dohledat původ a nezávislé zdroje", "Pustit si ho vícekrát", "Zkusit jiný prohlížeč"],
+      correct: 1,
+      explain: "Detaily mohou napovědět, ale rozhoduje původ. Kdo video publikoval jako první, kdy a co k němu uvedl? Píší o něm i nezávislé zdroje?"
+    },
+    {
+      q: "Které tvrzení je nejpřesnější?",
+      options: ["AI obrázky jsou vždy snadno rozeznatelné", "AI může vytvořit obsah k nerozeznání od skutečnosti", "Skutečné fotky nikdy neobsahují chyby", "Stačí se podívat na pozadí"],
+      correct: 1,
+      explain: "Kvalita AI výstupů rychle roste. Proto je důležitější kontext a původ než hledání jednoho „znaku AI“."
+    },
+    {
+      q: "Před sdílením podezřelé fotografie je nejlepší…",
+      options: ["Přidat vlastní komentář a poslat dál", "Ověřit zdroj, datum a další výskyty", "Zmenšit ji, aby nebyla vidět", "Počkat, až ji potvrdí AI detektor"],
+      correct: 1,
+      explain: "Rychlé sdílení šíří chybu. Ověření zdroje a data zabere pár sekund a často odhalí, že fotka je stará nebo z jiného kontextu."
+    },
+    {
+      q: "Proč AI nástroje někdy „halucinují“?",
+      options: ["Generují pravděpodobný text a samy neověřují fakta", "Mají málo elektřiny", "Je to záměrná funkce", "Protože neumí česky"],
+      correct: 0,
+      explain: "Jazykové modely předpovídají další slovo. Nevědí samo o sobě, co je pravda. Proto je potřeba klíčová tvrzení ověřovat."
+    },
+    {
+      q: "Co je nejlepší obrana proti deepfake?",
+      options: ["Kritické myšlení a ověření z více zdrojů", "Jeden placený detektor", "Vypnout internet", "Věřit jen videím"],
+      correct: 0,
+      explain: "Žádný jednotlivý nástroj nestačí. Pomáhá zvyk ověřovat zdroj, hledat nezávislé potvrzení a všímat si nekonzistencí."
+    },
+    {
+      q: "Je používání AI při tvorbě něco, za co se má člověk stydět?",
+      options: ["Ano, vždy", "Ne — když dodrží pravidla a je transparentní", "Jen u her", "Jen když to nikdo nepozná"],
+      correct: 1,
+      explain: "AI je nástroj jako každý jiný. Záleží na tom, co vytvoříš, jestli respektuješ práva ostatních a jestli nepředstíráš něco, co není pravda."
+    }
+  ];
+
+  const state = { index: 0, score: 0, answers: [], locked: false };
+  const intro = document.getElementById("intro");
+  const questionEl = document.getElementById("question");
+  const resultEl = document.getElementById("result");
+  const qText = document.getElementById("qText");
+  const qKicker = document.getElementById("qKicker");
+  const optionsEl = document.getElementById("options");
+  const explainEl = document.getElementById("explain");
+  const nextBtn = document.getElementById("nextBtn");
+  const scoreNow = document.getElementById("scoreNow");
+  const progressBar = document.getElementById("progressBar");
+  const progressNum = document.getElementById("progressNum");
+  const reviewEl = document.getElementById("review");
+
+  function start(){
+    state.index = 0; state.score = 0; state.answers = []; state.locked = false;
+    intro.classList.add("hidden"); resultEl.classList.add("hidden"); questionEl.classList.remove("hidden");
+    renderQuestion();
+  }
+  function renderQuestion(){
+    state.locked = false;
+    const q = QUESTIONS[state.index];
+    qKicker.textContent = "Otázka " + (state.index + 1);
+    qText.textContent = q.q;
+    progressNum.textContent = (state.index + 1) + " / " + QUESTIONS.length;
+    progressBar.style.width = ((state.index) / QUESTIONS.length * 100) + "%";
+    scoreNow.textContent = String(state.score);
+    explainEl.classList.add("hidden");
+    explainEl.innerHTML = "";
+    nextBtn.classList.add("hidden");
+    nextBtn.textContent = state.index === QUESTIONS.length - 1 ? "Zobrazit výsledek →" : "Další otázka →";
+    optionsEl.innerHTML = "";
+    q.options.forEach((text, i)=>{
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "option";
+      b.innerHTML = '<span class="letter">' + String.fromCharCode(65+i) + '</span><span>' + escapeHtml(text) + '</span>';
+      b.addEventListener("click", ()=>choose(i));
+      li.appendChild(b);
+      optionsEl.appendChild(li);
+    });
+  }
+  function choose(i){
+    if(state.locked) return;
+    state.locked = true;
+    const q = QUESTIONS[state.index];
+    const correct = i === q.correct;
+    if(correct) state.score++;
+    state.answers.push({ chosen: i, correct });
+    scoreNow.textContent = String(state.score);
+    Array.from(optionsEl.querySelectorAll(".option")).forEach((btn, idx)=>{
+      btn.disabled = true;
+      if(idx === q.correct) btn.classList.add("correct");
+      else if(idx === i) btn.classList.add("wrong");
+      else btn.classList.add("dim");
+    });
+    explainEl.classList.remove("hidden");
+    explainEl.innerHTML = "<strong>" + (correct ? "Správně." : "Ne tak docela.") + "</strong> " + escapeHtml(q.explain);
+    nextBtn.classList.remove("hidden");
+    progressBar.style.width = ((state.index + 1) / QUESTIONS.length * 100) + "%";
+  }
+  function next(){
+    if(state.index < QUESTIONS.length - 1){
+      state.index++;
+      renderQuestion();
+    } else {
+      renderResult();
+    }
+  }
+  function renderResult(){
+    questionEl.classList.add("hidden");
+    resultEl.classList.remove("hidden");
+    const n = state.score, total = QUESTIONS.length;
+    document.getElementById("resultScore").textContent = n + " / " + total;
+    let title, text;
+    if(n === total){ title = "Perfektní! 🏆"; text = "Máš přehled o tom, kde AI pomáhá a kde je potřeba ověřovat. Skvělé."; }
+    else if(n >= 8){ title = "Velmi dobré! ✨"; text = "Základy máš. Pár odpovědí ti uniklo, ale směr je správný."; }
+    else if(n >= 5){ title = "Dobrý start 👏"; text = "Něco už víš. Projdi si vysvětlení níže a zkus to znovu."; }
+    else { title = "Je co objevovat 🌱"; text = "To nevadí — právě proto tu kvíz je. Projdi si vysvětlení a zkus to znovu."; }
+    document.getElementById("resultTitle").textContent = title;
+    document.getElementById("resultText").textContent = text;
+    reviewEl.innerHTML = "";
+    QUESTIONS.forEach((q, i)=>{
+      const a = state.answers[i];
+      const div = document.createElement("div");
+      div.className = "item" + (a && a.correct ? " ok" : "");
+      const chosenText = a ? q.options[a.chosen] : "—";
+      div.innerHTML = "<strong>" + (i+1) + ". " + escapeHtml(q.q) + "</strong><br>" + (a && a.correct ? "✓ " : "✗ ") + "Tvoje odpověď: " + escapeHtml(chosenText);
+      reviewEl.appendChild(div);
+    });
+  }
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+  document.getElementById("startBtn").addEventListener("click", start);
+  document.getElementById("againBtn").addEventListener("click", start);
+  nextBtn.addEventListener("click", next);
+  document.addEventListener("keydown", (e)=>{
+    if(e.key === "Enter"){
+      if(!nextBtn.classList.contains("hidden")) { e.preventDefault(); next(); }
+      else if(!intro.classList.contains("hidden")) { e.preventDefault(); start(); }
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Header } from "../components/Header";
-import { Footer } from "../components/Footer";
 import { verificationSteps } from "../lib/verification-steps";
 
 export const metadata: Metadata = {
@@ -13,8 +11,7 @@ export const metadata: Metadata = {
 export default function JakOveritFotografiiPage() {
   return (
     <>
-      <Header />
-      <main className="px-4 py-12">
+      <div className="legacy-scope px-4 py-12">
         <div className="mx-auto max-w-2xl">
           <h1 className="mb-4 text-3xl font-bold text-gray-900">
             Jak ověřit fotografii
@@ -61,8 +58,7 @@ export default function JakOveritFotografiiPage() {
             </Link>
           </div>
         </div>
-      </main>
-      <Footer />
+      </div>
     </>
   );
 }

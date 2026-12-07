@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Header } from "../components/Header";
-import { Footer } from "../components/Footer";
 import { aiSigns } from "../lib/ai-signs";
 
 export const metadata: Metadata = {
@@ -13,8 +11,7 @@ export const metadata: Metadata = {
 export default function JakPoznatAiObrazekPage() {
   return (
     <>
-      <Header />
-      <main className="px-4 py-12">
+      <div className="legacy-scope px-4 py-12">
         <div className="mx-auto max-w-2xl">
           <h1 className="mb-4 text-3xl font-bold text-gray-900">
             Jak poznat obrázek vytvořený AI?
@@ -58,8 +55,7 @@ export default function JakPoznatAiObrazekPage() {
             </Link>
           </div>
         </div>
-      </main>
-      <Footer />
+      </div>
     </>
   );
 }

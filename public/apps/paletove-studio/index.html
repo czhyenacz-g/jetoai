@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paletové studio — JeToAI.cz</title>
+<style>
+  :root{
+    color-scheme:dark;
+    --bg:#0f0604;--surface:#1c0b07;--surface2:#2a100a;--line:rgba(251,191,36,.16);
+    --text:#fff8f0;--muted:#d7b6a5;--accent:#f97316;--accent2:#ef4444;--accent3:#db2777;--accent4:#fbbf24;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 520px at 10% -10%, rgba(249,115,22,.26), transparent 70%),
+      radial-gradient(800px 520px at 95% 0%, rgba(219,39,119,.18), transparent 70%),
+      var(--bg);
+    padding:20px;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:19px}
+  .dot{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent3));box-shadow:0 0 30px rgba(249,115,22,.5);font-size:18px}
+  .brand span{background:linear-gradient(90deg,var(--accent4),var(--accent3));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+  .panel{background:linear-gradient(160deg,rgba(249,115,22,.08),transparent 55%),var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px}
+  .controls{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+  .field{display:flex;flex-direction:column;gap:6px;min-width:170px}
+  .field label{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:800}
+  select{background:#1a0a05;border:1px solid var(--line);color:var(--text);border-radius:11px;padding:10px 12px;font:inherit;font-size:14px;outline:none}
+  select:focus{border-color:rgba(249,115,22,.75);box-shadow:0 0 0 3px rgba(249,115,22,.18)}
+  button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:11px 16px;font-weight:700;transition:transform .15s,border-color .2s,background .2s}
+  button:hover{transform:translateY(-1px);border-color:rgba(249,115,22,.65)}
+  button.primary{background:linear-gradient(100deg,var(--accent4),var(--accent) 55%,var(--accent3));color:#1a0803;border:0;box-shadow:0 12px 34px -14px rgba(249,115,22,.9)}
+  .palette{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:0 0 16px}
+  .swatch{position:relative;border-radius:18px;min-height:230px;overflow:hidden;border:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;justify-content:space-between;padding:14px;cursor:pointer;transition:transform .2s,box-shadow .2s}
+  .swatch:hover{transform:translateY(-3px);box-shadow:0 22px 50px -22px rgba(0,0,0,.8)}
+  .swatch .hex{font-size:clamp(13px,1.5vw,17px);font-weight:900;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+  .swatch .name{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+  .swatch .lock{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.18);color:inherit;display:grid;place-items:center;font-size:16px;padding:0}
+  .swatch.locked{outline:2px solid #fff;outline-offset:-3px}
+  .swatch .lock:hover{background:rgba(0,0,0,.32);transform:none}
+  .swatch .hsl{font-size:11px;opacity:.8;font-variant-numeric:tabular-nums}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .row .spacer{flex:1}
+  .out{width:100%;background:#1a0a05;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.6;min-height:96px;white-space:pre-wrap;word-break:break-word;margin-top:12px}
+  .hint{font-size:12px;color:var(--muted);line-height:1.55;margin:10px 0 0}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#fff;color:#1a0803;padding:10px 16px;border-radius:999px;font-weight:800;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:9}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (max-width:820px){
+    body{padding:14px}
+    .palette{grid-template-columns:repeat(2,1fr)}
+    .swatch{min-height:150px}
+    .palette .swatch:first-child{grid-column:span 2}
+  }
+   @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="dot">🎨</div>Paletové <span>studio</span></div>
+    <div class="tag">Bez registrace · generuje v prohlížeči</div>
+  </header>
+
+  <section class="panel" aria-labelledby="ctrl">
+    <div class="controls">
+      <div class="field">
+        <label id="ctrl" for="mode">Harmonie</label>
+        <select id="mode">
+          <option value="analogous">Analogická</option>
+          <option value="complementary">Komplementární</option>
+          <option value="triadic">Triáda</option>
+          <option value="monochrome">Monochromatická</option>
+          <option value="random">Náhodná</option>
+        </select>
+      </div>
+      <button class="primary" id="gen">✦ Vygenerovat paletu</button>
+      <button id="unlock">Odemknout vše</button>
+      <div class="spacer"></div>
+      <button id="copyCss">Kopírovat CSS</button>
+      <button id="copyHex">Kopírovat HEX</button>
+    </div>
+    <p class="hint">Klikni na barvu pro zkopírování HEX. Zámek udrží barvu při další generaci. Vše zůstává jen v tomto prohlížeči.</p>
+  </section>
+
+  <div class="palette" id="palette" aria-label="Barevná paleta"></div>
+
+  <section class="panel" aria-labelledby="outTitle">
+    <div class="row">
+      <div class="field" style="min-width:auto">
+        <label id="outTitle">CSS proměnné</label>
+      </div>
+      <div class="spacer"></div>
+      <span class="tag" id="status">5 barev</span>
+    </div>
+    <pre class="out" id="out"></pre>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  const N = 5;
+  const paletteEl = document.getElementById("palette");
+  const outEl = document.getElementById("out");
+  const modeEl = document.getElementById("mode");
+  const toastEl = document.getElementById("toast");
+
+  let colors = [];
+
+  function clamp(n,min,max){ return Math.min(max, Math.max(min,n)); }
+  function hslToRgb(h,s,l){
+    h = ((h % 360) + 360) % 360; s = clamp(s,0,100)/100; l = clamp(l,0,100)/100;
+    const c = (1 - Math.abs(2*l - 1)) * s;
+    const x = c * (1 - Math.abs(((h/60) % 2) - 1));
+    const m = l - c/2;
+    let r=0,g=0,b=0;
+    if(h < 60){ r=c; g=x; }
+    else if(h < 120){ r=x; g=c; }
+    else if(h < 180){ g=c; b=x; }
+    else if(h < 240){ g=x; b=c; }
+    else if(h < 300){ r=x; b=c; }
+    else { r=c; b=x; }
+    return [Math.round((r+m)*255), Math.round((g+m)*255), Math.round((b+m)*255)];
+  }
+  function toHex(h,s,l){
+    const [r,g,b] = hslToRgb(h,s,l);
+    return "#" + [r,g,b].map(v=>v.toString(16).padStart(2,"0")).join("");
+  }
+  function textColor(h,s,l){
+    const [r,g,b] = hslToRgb(h,s,l);
+    const lum = 0.2126*r + 0.7152*g + 0.0722*b;
+    return lum > 140 ? "#1a0a05" : "#fff8f0";
+  }
+  function rand(min,max){ return min + Math.random()*(max-min); }
+
+  function makeColor(h,s,l){
+    return { h: Math.round(((h%360)+360)%360), s: Math.round(s), l: Math.round(l), locked:false };
+  }
+  function generate(keepBase){
+    const base = keepBase ?? rand(0,360);
+    const mode = modeEl.value;
+    const next = [];
+    for(let i=0;i<N;i++){
+      if(colors[i] && colors[i].locked){ next[i] = colors[i]; continue; }
+      let h = base, s = rand(68,88), l = rand(38,64);
+      if(mode === "analogous"){ h = base + (i-2)*22; s = rand(65,82); l = 42 + (i%2)*12; }
+      else if(mode === "complementary"){ h = i < 3 ? base + (i-1)*14 : base + 180 + (i-3)*10; s = i<3 ? rand(65,85) : rand(55,72); l = 46 + ((i*7)%18); }
+      else if(mode === "triadic"){ h = base + [0,120,240,60,300][i]; s = rand(62,84); l = 44 + ((i*5)%20); }
+      else if(mode === "monochrome"){ h = base; s = rand(40,70); l = 24 + i*16; }
+      else { h = rand(0,360); s = rand(45,92); l = rand(32,70); }
+      next[i] = makeColor(h,s,l);
+    }
+    colors = next;
+    render();
+  }
+
+  function render(){
+    paletteEl.innerHTML = "";
+    colors.forEach((c, i)=>{
+      const hex = toHex(c.h,c.s,c.l);
+      const div = document.createElement("div");
+      div.className = "swatch" + (c.locked ? " locked" : "");
+      div.style.background = "linear-gradient(150deg, hsl(" + c.h + " " + Math.min(96,c.s+8) + "% " + Math.min(78,c.l+14) + "%), " + hex + ")";
+      div.style.color = textColor(c.h,c.s,c.l);
+      div.setAttribute("role","button");
+      div.tabIndex = 0;
+      div.setAttribute("aria-label", "Barva " + (i+1) + " " + hex + (c.locked ? ", zamčená" : "") + ". Kliknutím zkopíruješ HEX.");
+      div.innerHTML =
+        '<div><div class="name">Barva ' + (i+1) + '</div><div class="hsl">hsl(' + c.h + ' ' + c.s + '% ' + c.l + '%)</div></div>' +
+        '<div class="hex">' + hex.toUpperCase() + '</div>' +
+        '<button class="lock" type="button" aria-label="' + (c.locked ? "Odemknout" : "Zamknout") + ' barvu ' + (i+1) + '">' + (c.locked ? "🔒" : "🔓") + '</button>';
+      const lock = div.querySelector(".lock");
+      lock.addEventListener("click", (e)=>{ e.stopPropagation(); c.locked = !c.locked; render(); });
+      const copy = ()=>copyText(hex.toUpperCase(), "Zkopírováno " + hex.toUpperCase());
+      div.addEventListener("click", copy);
+      div.addEventListener("keydown", (e)=>{ if(e.key==="Enter" || e.key===" "){ e.preventDefault(); copy(); } });
+      paletteEl.appendChild(div);
+    });
+    updateOutput();
+  }
+
+  function updateOutput(){
+    const hexes = colors.map(c=>toHex(c.h,c.s,c.l));
+    outEl.textContent = ":root {\n" + hexes.map((h,i)=>"  --color-" + (i+1) + ": " + h + ";").join("\n") + "\n}";
+    document.getElementById("status").textContent = hexes.length + " barev · " + modeEl.options[modeEl.selectedIndex].text.toLowerCase();
+  }
+
+  async function copyText(text, message){
+    try{
+      if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); }
+      else {
+        const ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+      }
+      toast(message);
+    }catch(e){
+      toast("Kopírování se nepovedlo, vyber text ručně.");
+    }
+  }
+  let toastTimer = null;
+  function toast(message){
+    toastEl.textContent = message;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>toastEl.classList.remove("show"), 1800);
+  }
+
+  document.getElementById("gen").addEventListener("click", ()=>generate());
+  modeEl.addEventListener("change", ()=>generate());
+  document.getElementById("unlock").addEventListener("click", ()=>{ colors.forEach(c=>c.locked=false); render(); toast("Vše odemčeno"); });
+  document.getElementById("copyCss").addEventListener("click", ()=>copyText(outEl.textContent, "CSS zkopírováno"));
+  document.getElementById("copyHex").addEventListener("click", ()=>copyText(colors.map(c=>toHex(c.h,c.s,c.l).toUpperCase()).join(", "), "HEX hodnoty zkopírovány"));
+
+  // Úvodní paleta: fialová → růžová → oranžová, ať je hned co obdivovat.
+  colors = [
+    makeColor(272, 82, 58),
+    makeColor(294, 80, 52),
+    makeColor(318, 78, 48),
+    makeColor(342, 76, 52),
+    makeColor(22, 88, 56),
+  ];
+  render();
+})();
+</script>
+</body>
+</html>

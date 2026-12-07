@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Header } from "../../components/Header";
-import { Footer } from "../../components/Footer";
 import { AffiliateBanner } from "../../components/AffiliateBanner";
 import { getRevealItemBySlug } from "../../lib/reveals";
 
@@ -66,8 +64,7 @@ export default async function RevealPage({
 
   return (
     <>
-      <Header />
-      <main className="px-4 py-10 sm:py-14">
+      <div className="legacy-scope px-4 py-10 sm:py-14">
         <div className="mx-auto max-w-2xl">
           <p className="text-sm font-semibold uppercase tracking-wide text-gray-500">
             JeToAI.cz · AI kontrola
@@ -120,8 +117,7 @@ export default async function RevealPage({
             </Link>
           </p>
         </div>
-      </main>
-      <Footer />
+      </div>
     </>
   );
 }

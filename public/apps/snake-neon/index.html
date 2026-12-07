@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snake Neon — JeToAI.cz</title>
+<style>
+  :root{
+    color-scheme:dark;
+    --bg:#08040f;--surface:#130a24;--line:rgba(255,255,255,.12);
+    --text:#f7f4ff;--muted:#b3a6cf;--accent:#a855f7;--accent2:#d946ef;--accent3:#ec4899;
+    --lime:#bef264;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 520px at 50% -20%, rgba(168,85,247,.3), transparent 70%),
+      radial-gradient(700px 500px at 100% 0%, rgba(236,72,153,.18), transparent 70%),
+      var(--bg);
+    padding:18px;
+  }
+  .wrap{max-width:860px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:19px}
+  .dot{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent3));box-shadow:0 0 30px rgba(168,85,247,.5);font-size:18px}
+  .brand span{background:linear-gradient(90deg,var(--accent2),var(--accent3));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hud{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .stat{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:7px 12px;font-size:12px;color:var(--muted)}
+  .stat strong{display:block;font-size:19px;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .stage{position:relative;border:1px solid rgba(168,85,247,.35);border-radius:20px;overflow:hidden;background:#07030f;box-shadow:0 0 70px -20px rgba(168,85,247,.7),inset 0 0 60px rgba(168,85,247,.08)}
+  canvas{display:block;width:100%;height:auto;aspect-ratio:8/5;touch-action:none}
+  .overlay{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:radial-gradient(600px 300px at 50% 45%, rgba(20,8,36,.72), rgba(6,2,12,.92));text-align:center;transition:opacity .2s}
+  .overlay.hidden{opacity:0;pointer-events:none}
+  .overlay h1{margin:0 0 8px;font-size:clamp(26px,6vw,42px);letter-spacing:-.04em}
+  .overlay h1 span{background:linear-gradient(90deg,var(--accent2),var(--accent3));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .overlay p{margin:0 auto 18px;max-width:440px;color:var(--muted);font-size:14px;line-height:1.55}
+  .overlay button{border:0;border-radius:14px;padding:13px 26px;font:inherit;font-weight:800;font-size:16px;cursor:pointer;color:#0b0614;background:linear-gradient(100deg,var(--accent2),var(--accent));box-shadow:0 14px 40px -14px rgba(168,85,247,.9);transition:transform .15s}
+  .overlay button:hover{transform:translateY(-2px)}
+  .overlay .mini{margin-top:14px;font-size:12px;color:var(--muted)}
+  .under{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;margin-top:14px}
+  .keys{font-size:12px;color:var(--muted);line-height:1.6}
+  .keys kbd{display:inline-block;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:1px 6px;font-size:11px;color:var(--text);margin:0 1px}
+  .dpad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:6px}
+  .dpad button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;font-size:20px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  .dpad button:active{background:rgba(168,85,247,.35);border-color:rgba(168,85,247,.8)}
+  .dpad .up{grid-area:1/2}.dpad .left{grid-area:2/1}.dpad .right{grid-area:2/3}.dpad .down{grid-area:3/2}
+  .dpad .mid{grid-area:2/2;display:grid;place-items:center;color:var(--muted);font-size:18px;border:0;background:transparent;cursor:default}
+  .note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:14px}
+  @media (max-width:640px){ body{padding:12px} .dpad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px)} }
+   @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="dot">🐍</div>Snake <span>Neon</span></div>
+    <div class="hud">
+      <div class="stat">Skóre<strong id="score">0</strong></div>
+      <div class="stat">Nejlepší<strong id="best">0</strong></div>
+      <div class="stat">Rychlost<strong id="speed">1×</strong></div>
+    </div>
+  </header>
+
+  <div class="stage">
+    <canvas id="game" width="768" height="480" aria-label="Hrací plocha hry Snake Neon"></canvas>
+    <div class="overlay" id="overlay">
+      <div>
+        <h1>Snake <span>Neon</span></h1>
+        <p id="overlayText">Ovládej hada šipkami nebo WASD, na mobilu swipem. Sbírej svítící body a nebourat do sebe ani do stěny.</p>
+        <button id="startBtn">Start</button>
+        <div class="mini">Mezerník pozastaví hru · skóre se neukládá</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="under">
+    <div class="keys">
+      <div><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> nebo <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> — pohyb</div>
+      <div><kbd>Mezerník</kbd> — start / pauza</div>
+      <div>Na mobilu funguje swipe i křížový ovladač.</div>
+    </div>
+    <div class="dpad" aria-label="Dotykové ovládání">
+      <button class="up" data-dir="up" aria-label="Nahoru">▲</button>
+      <button class="left" data-dir="left" aria-label="Vlevo">◀</button>
+      <div class="mid">🐍</div>
+      <button class="right" data-dir="right" aria-label="Vpravo">▶</button>
+      <button class="down" data-dir="down" aria-label="Dolů">▼</button>
+    </div>
+  </div>
+  <p class="note">Hra běží celá v prohlížeči a neposílá žádná data. Nejlepší skóre platí jen pro tuto otevřenou stránku.</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const COLS = 24, ROWS = 15, CELL = 32;
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const scoreEl = document.getElementById("score");
+  const bestEl = document.getElementById("best");
+  const speedEl = document.getElementById("speed");
+  const overlay = document.getElementById("overlay");
+  const overlayText = document.getElementById("overlayText");
+  const startBtn = document.getElementById("startBtn");
+
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = COLS * CELL * dpr;
+  canvas.height = ROWS * CELL * dpr;
+  ctx.scale(dpr, dpr);
+
+  let snake, dir, queuedDir, food, score, best = 0, running = false, paused = false, dead = false;
+  let timer = null, stepMs = 150;
+
+  function reset(){
+    snake = [{x:10,y:7},{x:9,y:7},{x:8,y:7}];
+    dir = {x:1,y:0}; queuedDir = {x:1,y:0};
+    food = spawnFood(); score = 0; dead = false; paused = false; stepMs = 150;
+    scoreEl.textContent = "0"; speedEl.textContent = "1×";
+    updateSpeedLabel(); draw();
+  }
+  function spawnFood(){
+    let p;
+    do { p = {x: Math.floor(Math.random()*COLS), y: Math.floor(Math.random()*ROWS)}; }
+    while(snake.some(s=>s.x===p.x && s.y===p.y));
+    return p;
+  }
+  function updateSpeedLabel(){
+    const mult = Math.max(0.5, 150/stepMs);
+    speedEl.textContent = (Math.round(mult*10)/10).toLocaleString("cs-CZ") + "×";
+  }
+  function start(){
+    reset();
+    running = true; paused = false;
+    overlay.classList.add("hidden");
+    schedule();
+  }
+  function schedule(){
+    clearTimeout(timer);
+    if(!running || paused || dead) return;
+    timer = setTimeout(step, stepMs);
+  }
+  function step(){
+    if(!running || paused || dead) return;
+    if(queuedDir.x !== -dir.x || queuedDir.y !== -dir.y) dir = queuedDir;
+    const head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
+    if(head.x < 0 || head.y < 0 || head.x >= COLS || head.y >= ROWS || snake.some(s=>s.x===head.x && s.y===head.y)){
+      gameOver(); return;
+    }
+    snake.unshift(head);
+    if(head.x === food.x && head.y === food.y){
+      score++;
+      scoreEl.textContent = String(score);
+      if(score > best){ best = score; bestEl.textContent = String(best); }
+      stepMs = Math.max(70, 150 - score * 4);
+      updateSpeedLabel();
+      food = spawnFood();
+    } else {
+      snake.pop();
+    }
+    draw();
+    schedule();
+  }
+  function gameOver(){
+    dead = true; running = false; clearTimeout(timer);
+    overlayText.innerHTML = "Konec hry. Skóre <strong>" + score + "</strong>" + (score >= best && score > 0 ? " — nový rekord!" : "") + "<br>Zkus to znovu.";
+    startBtn.textContent = "Hrát znovu";
+    overlay.classList.remove("hidden");
+    draw();
+  }
+  function togglePause(){
+    if(!running || dead) return;
+    paused = !paused;
+    if(paused){
+      clearTimeout(timer);
+      overlayText.textContent = "Pauza. Stiskni mezerník nebo tlačítko pro pokračování.";
+      startBtn.textContent = "Pokračovat";
+      overlay.classList.remove("hidden");
+    } else {
+      overlay.classList.add("hidden");
+      schedule();
+    }
+  }
+  function draw(){
+    // pozadí
+    const g = ctx.createLinearGradient(0,0,COLS*CELL,ROWS*CELL);
+    g.addColorStop(0,"#0a0416"); g.addColorStop(1,"#140827");
+    ctx.fillStyle = g; ctx.fillRect(0,0,COLS*CELL,ROWS*CELL);
+    // mřížka
+    ctx.strokeStyle = "rgba(168,85,247,.07)"; ctx.lineWidth = 1;
+    for(let x=0;x<=COLS;x++){ ctx.beginPath(); ctx.moveTo(x*CELL,0); ctx.lineTo(x*CELL,ROWS*CELL); ctx.stroke(); }
+    for(let y=0;y<=ROWS;y++){ ctx.beginPath(); ctx.moveTo(0,y*CELL); ctx.lineTo(COLS*CELL,y*CELL); ctx.stroke(); }
+    // jídlo
+    const fx = food.x*CELL + CELL/2, fy = food.y*CELL + CELL/2;
+    ctx.save();
+    ctx.shadowColor = "#bef264"; ctx.shadowBlur = 22;
+    ctx.fillStyle = "#bef264";
+    ctx.beginPath(); ctx.arc(fx, fy, CELL*0.28, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = "rgba(255,255,255,.7)";
+    ctx.beginPath(); ctx.arc(fx-4, fy-4, 2.4, 0, Math.PI*2); ctx.fill();
+    // had
+    for(let i=snake.length-1;i>=0;i--){
+      const s = snake[i];
+      const t = i / Math.max(1, snake.length-1);
+      const pad = 3 + t*2;
+      ctx.save();
+      if(i === 0){ ctx.shadowColor = "#d946ef"; ctx.shadowBlur = 24; }
+      else if(i < 4){ ctx.shadowColor = "rgba(217,70,239,.5)"; ctx.shadowBlur = 10; }
+      const grad = ctx.createLinearGradient(s.x*CELL, s.y*CELL, s.x*CELL+CELL, s.y*CELL+CELL);
+      grad.addColorStop(0, i===0 ? "#f0abfc" : `hsl(${290 - t*40} 90% ${62 - t*14}%)`);
+      grad.addColorStop(1, i===0 ? "#a855f7" : `hsl(${300 - t*50} 85% ${48 - t*10}%)`);
+      ctx.fillStyle = grad;
+      roundRect(ctx, s.x*CELL+pad, s.y*CELL+pad, CELL-pad*2, CELL-pad*2, 8);
+      ctx.fill();
+      ctx.restore();
+    }
+    // oči
+    const h = snake[0];
+    ctx.fillStyle = "#12021f";
+    const ex = h.x*CELL + CELL/2, ey = h.y*CELL + CELL/2;
+    const ox = dir.x !== 0 ? dir.x*5 : 0, oy = dir.y !== 0 ? dir.y*5 : 0;
+    const px = dir.x !== 0 ? 0 : 6, py = dir.y !== 0 ? 0 : 6;
+    ctx.beginPath(); ctx.arc(ex + ox - px, ey + oy - py, 2.6, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(ex + ox + px, ey + oy + py, 2.6, 0, Math.PI*2); ctx.fill();
+  }
+  function roundRect(c,x,y,w,h,r){
+    r = Math.min(r,w/2,h/2);
+    c.beginPath();
+    c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r);
+    c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath();
+  }
+  function setDir(name){
+    const map = {up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
+    const nd = map[name];
+    if(!nd) return;
+    if(nd.x === -dir.x && nd.y === -dir.y) return;
+    queuedDir = nd;
+    if(!running && !dead){ start(); }
+  }
+  document.addEventListener("keydown", (e)=>{
+    const k = e.key;
+    if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","Spacebar"].includes(k)) e.preventDefault();
+    if(k==="ArrowUp"||k==="w"||k==="W") setDir("up");
+    else if(k==="ArrowDown"||k==="s"||k==="S") setDir("down");
+    else if(k==="ArrowLeft"||k==="a"||k==="A") setDir("left");
+    else if(k==="ArrowRight"||k==="d"||k==="D") setDir("right");
+    else if(k===" "||k==="Spacebar"){
+      if(!running && !dead) start(); else togglePause();
+    }
+    if(k==="Enter" && dead) start();
+  });
+  startBtn.addEventListener("click", ()=>{
+    if(paused){ togglePause(); } else { start(); }
+  });
+  document.querySelectorAll(".dpad button[data-dir]").forEach(b=>{
+    b.addEventListener("click", ()=>setDir(b.dataset.dir));
+  });
+  // swipe
+  let sx=0, sy=0, swiping=false;
+  canvas.addEventListener("pointerdown", (e)=>{ swiping=true; sx=e.clientX; sy=e.clientY; });
+  canvas.addEventListener("pointerup", (e)=>{
+    if(!swiping) return; swiping=false;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if(Math.abs(dx) < 22 && Math.abs(dy) < 22) return;
+    if(Math.abs(dx) > Math.abs(dy)) setDir(dx > 0 ? "right" : "left");
+    else setDir(dy > 0 ? "down" : "up");
+  });
+  canvas.addEventListener("pointercancel", ()=>{ swiping=false; });
+
+  reset();
+  // jemný náhled před startem
+  overlay.classList.remove("hidden");
+})();
+</script>
+</body>
+</html>

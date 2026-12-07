@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pavouk turnaje — JeToAI.cz</title>
+<style>
+  :root{
+    color-scheme:dark;
+    --bg:#08040f;--surface:#140b25;--surface2:#1d1035;--line:rgba(255,255,255,.12);
+    --text:#f7f4ff;--muted:#b3a6cf;--accent:#a855f7;--accent2:#d946ef;--accent3:#ec4899;
+    --ok:#84cc16;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(168,85,247,.28), transparent 70%),
+      radial-gradient(800px 500px at 95% 0%, rgba(236,72,153,.18), transparent 70%),
+      var(--bg);
+    padding:20px;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+  header{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:19px}
+  .dot{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 30px rgba(168,85,247,.55);font-size:18px}
+  .brand span{background:linear-gradient(90deg,var(--accent2),var(--accent3));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+  .layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;align-items:start}
+  .panel{background:linear-gradient(160deg,rgba(168,85,247,.09),transparent 55%),var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+  h1{font-size:22px;margin:0 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 16px}
+  label{display:block;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--muted);margin:14px 0 6px;text-transform:uppercase}
+  textarea,input[type=text],input[type=number]{
+    width:100%;background:#0c0718;border:1px solid var(--line);border-radius:12px;color:var(--text);
+    padding:11px 12px;font:inherit;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s
+  }
+  textarea{min-height:168px;resize:vertical;line-height:1.55}
+  textarea:focus,input:focus{border-color:rgba(168,85,247,.75);box-shadow:0 0 0 3px rgba(168,85,247,.18)}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row > *{flex:1 1 120px}
+  button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--text);padding:11px 14px;font-weight:700;transition:transform .15s,filter .2s,border-color .2s}
+  button:hover{transform:translateY(-1px);border-color:rgba(168,85,247,.6)}
+  button.primary{background:linear-gradient(100deg,var(--accent2),var(--accent));color:#0b0614;border:0;box-shadow:0 12px 34px -14px rgba(168,85,247,.9)}
+  button.ghost{background:transparent;color:var(--muted)}
+  .check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--muted)}
+  .check input{accent-color:var(--accent);width:16px;height:16px}
+  .actions{display:flex;gap:10px;margin-top:16px}
+  .actions button{flex:1}
+  .bracket{background:linear-gradient(180deg,rgba(168,85,247,.06),transparent 40%),var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;min-height:420px;overflow:auto}
+  .bracket-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .bracket-head h2{margin:0;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .rounds{display:flex;gap:26px;align-items:stretch;min-width:max-content;padding-bottom:8px}
+  .round{display:flex;flex-direction:column;justify-content:space-around;gap:14px;min-width:190px}
+  .round-title{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);text-align:center;margin-bottom:2px}
+  .match{position:relative;background:#0d081a;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 8px 24px -18px #000}
+  .match.ready{border-color:rgba(168,85,247,.5);box-shadow:0 0 24px -10px rgba(168,85,247,.7)}
+  .match.done{opacity:.85}
+  .player{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;font-size:13px;line-height:1.2;border:0}
+  .player + .player{border-top:1px solid var(--line)}
+  .player span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .player .nr{font-size:10px;color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
+  .player.clickable{cursor:pointer;transition:background .15s}
+  .player.clickable:hover{background:rgba(168,85,247,.16)}
+  .player.win{background:linear-gradient(90deg,rgba(132,204,22,.18),rgba(168,85,247,.12));font-weight:800;color:#eaffd0}
+  .player.win::after{content:"✓";color:var(--ok);font-weight:900;flex:none}
+  .player.bye{color:var(--muted);font-style:italic}
+  .champion{margin-bottom:14px;border:1px solid rgba(132,204,22,.5);background:linear-gradient(100deg,rgba(132,204,22,.16),rgba(168,85,247,.12));border-radius:14px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
+  .champion strong{font-size:17px;color:#eaffd0}
+  .empty{color:var(--muted);font-size:14px;text-align:center;padding:60px 20px;line-height:1.6}
+  .hint{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5}
+  .count{font-variant-numeric:tabular-nums}
+  @media (max-width:820px){
+    body{padding:14px}
+    .layout{grid-template-columns:1fr}
+    .round{min-width:160px}
+  }
+  @media print{
+    body{background:#fff;color:#111;padding:0}
+    header,.panel,.hint,.actions,.tag,.bracket-head .tag{display:none!important}
+    .layout{display:block}
+    .bracket{border:0;background:#fff;padding:0;min-height:0;overflow:visible}
+    .rounds{min-width:0;gap:12px}
+    .round{min-width:130px;gap:8px}
+    .match{background:#fff;border:1px solid #999;box-shadow:none}
+    .player{color:#111;padding:6px 8px;font-size:11px}
+    .player + .player{border-top-color:#bbb}
+    .round-title{color:#555}
+    .champion{border-color:#666;background:#fff;color:#111}
+    .champion strong{color:#111}
+  }
+   @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="dot">🏆</div>Pavouk <span>turnaje</span></div>
+    <div class="tag">Bez registrace · data zůstávají v prohlížeči</div>
+  </header>
+
+  <div class="layout">
+    <section class="panel" aria-labelledby="setup-title">
+      <h1 id="setup-title">Sestav pavouka</h1>
+      <p class="sub">Vlož 2–32 hráčů nebo týmů, každý na samostatný řádek. Aplikace rozlosuje první kolo a doplní volné losy.</p>
+
+      <label for="names">Hráči a týmy</label>
+      <textarea id="names" spellcheck="false">Adam Novák
+Bára Svobodová
+Cyril Dvořák
+Dana Králová
+Erik Horák
+Filip Marek
+Gita Pokorná
+Hana Veselá</textarea>
+      <div class="check"><input type="checkbox" id="shuffle" checked><label for="shuffle" style="margin:0;text-transform:none;letter-spacing:0;font-weight:500;font-size:13px">Náhodně rozlosovat pořadí</label></div>
+
+      <div class="actions">
+        <button class="primary" id="build">Sestavit pavouka</button>
+        <button class="ghost" id="sample" title="Vložit ukázková jména">Ukázka</button>
+      </div>
+
+      <label>Počet hráčů</label>
+      <div class="row">
+        <div class="panel" style="padding:10px 12px;border-radius:10px;background:#0c0718;font-size:13px" id="countBox">8 hráčů · 3 kola</div>
+      </div>
+
+      <div class="actions" style="margin-top:18px">
+        <button id="print" disabled>🖨 Tisk / PDF</button>
+        <button class="ghost" id="reset" disabled>Smazat výsledky</button>
+      </div>
+      <p class="hint">Vítěze označ kliknutím na jméno v aktuálním kole. Aplikace nic neukládá — po obnovení stránky začneš znovu.</p>
+    </section>
+
+    <section class="bracket" aria-live="polite">
+      <div class="bracket-head">
+        <h2>Pavouk</h2>
+        <div class="tag" id="status">Připraveno k sestavení</div>
+      </div>
+      <div id="champion"></div>
+      <div class="rounds" id="rounds">
+        <div class="empty">Zadej hráče vlevo a klikni na <strong>Sestavit pavouka</strong>.<br>Pavouk se zobrazí tady.</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const namesEl = document.getElementById("names");
+  const shuffleEl = document.getElementById("shuffle");
+  const countBox = document.getElementById("countBox");
+  const roundsEl = document.getElementById("rounds");
+  const championEl = document.getElementById("champion");
+  const statusEl = document.getElementById("status");
+  const buildBtn = document.getElementById("build");
+  const sampleBtn = document.getElementById("sample");
+  const printBtn = document.getElementById("print");
+  const resetBtn = document.getElementById("reset");
+
+  const SAMPLE = ["Adam Novák","Bára Svobodová","Cyril Dvořák","Dana Králová","Erik Horák","Filip Marek","Gita Pokorná","Hana Veselá"];
+
+  let state = null; // { rounds: [{matches:[{a,b,winner}]}], size }
+
+  function parseNames(){
+    return namesEl.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  }
+  function updateCount(){
+    const n = parseNames().length;
+    const size = n < 2 ? 0 : Math.pow(2, Math.ceil(Math.log2(n)));
+    const rounds = size ? Math.log2(size) : 0;
+    countBox.textContent = n + (n===1?" hráč":" hráčů") + (size? " · " + rounds + (rounds===1?" kolo":rounds<5?" kola":" kol") : "");
+  }
+  namesEl.addEventListener("input", updateCount);
+
+  function shuffleArray(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+    return a;
+  }
+
+  function buildRound(players){
+    const matches = [];
+    for(let i=0;i<players.length;i+=2){
+      const a = players[i] ?? null;
+      const b = players[i+1] ?? null;
+      const m = {a,b,winner:null};
+      if(a && !b) m.winner = "a";
+      if(!a && b) m.winner = "b";
+      matches.push(m);
+    }
+    return matches;
+  }
+
+  function init(){
+    let names = parseNames();
+    if(names.length < 2){ statusEl.textContent = "Potřebuješ aspoň 2 hráče"; return; }
+    if(names.length > 32){ names = names.slice(0,32); namesEl.value = names.join("\n"); }
+    updateCount();
+    if(shuffleEl.checked) names = shuffleArray(names);
+    const size = Math.pow(2, Math.ceil(Math.log2(names.length)));
+    const padded = names.concat(Array(size - names.length).fill(null));
+    state = { rounds: [ { matches: buildRound(padded) } ], size };
+    // Auto-advance rounds, které začínají volnými losy.
+    settle();
+    render();
+    printBtn.disabled = false;
+    resetBtn.disabled = false;
+  }
+
+  function currentRoundIndex(){
+    for(let i=0;i<state.rounds.length;i++){
+      if(state.rounds[i].matches.some(m=>!m.winner)) return i;
+    }
+    return -1;
+  }
+
+  function settle(){
+    // Dokončit volné losy a postoupit, dokud je co postoupit.
+    let guard = 0;
+    while(guard++ < 6){
+      const round = state.rounds[state.rounds.length-1];
+      const allDone = round.matches.every(m=>m.winner);
+      if(!allDone) return;
+      if(round.matches.length === 1) return; // champion
+      const winners = round.matches.map(m => m.winner === "a" ? m.a : m.b);
+      state.rounds.push({ matches: buildRound(winners) });
+    }
+  }
+
+  function clickWinner(r,m,side){
+    if(!state) return;
+    if(currentRoundIndex() !== r) return;
+    if(!m.a || !m.b) return;
+    m.winner = side;
+    settle();
+    render();
+  }
+
+  function render(){
+    if(!state) return;
+    roundsEl.innerHTML = "";
+    let champion = null;
+    const totalRounds = Math.round(Math.log2(state.size));
+
+    state.rounds.forEach((round, r) => {
+      const div = document.createElement("div");
+      div.className = "round";
+      const title = document.createElement("div");
+      title.className = "round-title";
+      const matchesInRound = state.size / Math.pow(2, r+1);
+      title.textContent = matchesInRound === 1 ? "Finále" : (r===0 ? "1. kolo" : "Kolo " + (r+1));
+      div.appendChild(title);
+
+      round.matches.forEach((m) => {
+        if(round.matches.length === 1 && m.winner){
+          champion = m.winner === "a" ? m.a : m.b;
+        }
+        const card = document.createElement("div");
+        const ready = m.a && m.b && !m.winner && currentRoundIndex() === r;
+        card.className = "match" + (ready ? " ready" : "") + (m.winner ? " done" : "");
+
+        const mkPlayer = (name, side) => {
+          const p = document.createElement("div");
+          const isWinner = m.winner === side;
+          p.className = "player" + (ready ? " clickable" : "") + (isWinner ? " win" : "") + (!name ? " bye" : "");
+          const label = document.createElement("span");
+          label.textContent = name || "Volný los";
+          p.appendChild(label);
+          if(name && ready){
+            p.addEventListener("click", () => clickWinner(r, m, side));
+            p.setAttribute("role","button");
+            p.tabIndex = 0;
+            p.addEventListener("keydown", (e)=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();clickWinner(r,m,side);} });
+          }
+          return p;
+        };
+        card.appendChild(mkPlayer(m.a, "a"));
+        card.appendChild(mkPlayer(m.b, "b"));
+        div.appendChild(card);
+      });
+      roundsEl.appendChild(div);
+    });
+
+    // Prázdné budoucí sloupce, aby byl vidět tvar pavouka.
+    for(let r = state.rounds.length; r < totalRounds; r++){
+      const div = document.createElement("div");
+      div.className = "round";
+      const title = document.createElement("div");
+      title.className = "round-title";
+      const matchesInRound = state.size / Math.pow(2, r+1);
+      title.textContent = matchesInRound === 1 ? "Finále" : (r===0 ? "1. kolo" : "Kolo " + (r+1));
+      div.appendChild(title);
+      for(let i=0;i<matchesInRound;i++){
+        const card=document.createElement("div");
+        card.className="match";
+        card.innerHTML='<div class="player bye"><span>TBD</span></div><div class="player bye"><span>TBD</span></div>';
+        div.appendChild(card);
+      }
+      roundsEl.appendChild(div);
+    }
+
+    if(champion){
+      championEl.innerHTML = '<div class="champion"><span>🏆 Vítěz turnaje</span><strong>'+escapeHtml(champion)+'</strong></div>';
+      statusEl.textContent = "Hotovo · vítěz " + champion;
+    } else {
+      championEl.innerHTML = "";
+      const idx = currentRoundIndex();
+      statusEl.textContent = idx < 0 ? "Čeká na výsledky" : "Aktuální kolo: " + (state.rounds.length===1 && state.size/2===1 ? "finále" : String(idx+1));
+    }
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+
+  buildBtn.addEventListener("click", init);
+  sampleBtn.addEventListener("click", ()=>{ namesEl.value = SAMPLE.join("\n"); updateCount(); init(); });
+  printBtn.addEventListener("click", ()=>window.print());
+  resetBtn.addEventListener("click", ()=>{
+    if(!state) return;
+    // Znovu vytvořit stejné první kolo, ale bez vítězů.
+    const first = state.rounds[0].matches.map(m=>({a:m.a,b:m.b,winner:(m.a&&!m.b)?"a":(!m.a&&m.b)?"b":null}));
+    state = { rounds:[{matches:first}], size:state.size };
+    settle(); render();
+  });
+
+  namesEl.addEventListener("keydown", (e)=>{
+    if((e.ctrlKey||e.metaKey) && e.key === "Enter"){ e.preventDefault(); init(); }
+  });
+
+  updateCount();
+  init();
+})();
+</script>
+</body>
+</html>

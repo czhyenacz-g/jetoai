@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Header } from "../components/Header";
-import { Footer } from "../components/Footer";
 import { DetectorList } from "../components/DetectorList";
 import { AffiliateBanner } from "../components/AffiliateBanner";
 
@@ -14,8 +12,7 @@ export const metadata: Metadata = {
 export default function AiDetektoryPage() {
   return (
     <>
-      <Header />
-      <main className="px-4 py-12">
+      <div className="legacy-scope px-4 py-12">
         <div className="mx-auto max-w-3xl">
           <h1 className="mb-4 text-3xl font-bold text-gray-900">
             AI detektory obrázků
@@ -53,8 +50,7 @@ export default function AiDetektoryPage() {
             <AffiliateBanner id="dyson" />
           </div>
         </div>
-      </main>
-      <Footer />
+      </div>
     </>
   );
 }

@@ -4,3 +4,6 @@ node_modules/
 *.tsbuildinfo
 .tokens
 .vercel
+
+# lokální grafické podklady a scratchpad
+tmp/

@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { Header } from "../components/Header";
-import { Footer } from "../components/Footer";
 import { AffiliateBanner } from "../components/AffiliateBanner";
 import { AiVerdictHero } from "../components/AiVerdictHero";
 
@@ -36,8 +34,7 @@ export const metadata: Metadata = {
 export default function NePage() {
   return (
     <>
-      <Header />
-      <main className="flex min-h-[70vh] flex-col items-center justify-center">
+      <div className="legacy-scope flex min-h-[70vh] flex-col items-center justify-center">
         <div className="w-full max-w-md px-4 pt-8">
           <AffiliateBanner id="dyson" variant="thin" />
         </div>
@@ -49,8 +46,7 @@ export default function NePage() {
         <div className="w-full max-w-md px-4 pb-8">
           <AffiliateBanner id="dyson" />
         </div>
-      </main>
-      <Footer />
+      </div>
     </>
   );
 }

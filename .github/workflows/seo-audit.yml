@@ -1,0 +1,28 @@
+name: SEO audit
+
+on:
+  schedule:
+    # Každé pondělí 05:17 UTC (read-only kontrola produkce).
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run read-only SEO audit
+        run: node scripts/seo-audit.mjs https://jetoai.cz --json seo-report.json
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: seo-report
+          path: seo-report.json
+          if-no-files-found: ignore

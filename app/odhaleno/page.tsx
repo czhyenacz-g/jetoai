@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Header } from "../components/Header";
-import { Footer } from "../components/Footer";
 import { getRevealItems } from "../lib/reveals";
 
 const SITE_URL = "https://jetoai.cz";
@@ -19,8 +17,7 @@ export default async function OdhalenoIndexPage() {
 
   return (
     <>
-      <Header />
-      <main className="px-4 py-10 sm:py-14">
+      <div className="legacy-scope px-4 py-10 sm:py-14">
         <div className="mx-auto max-w-5xl">
           <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">
             Odhalené obrázky
@@ -32,7 +29,8 @@ export default async function OdhalenoIndexPage() {
 
           {items.length === 0 ? (
             <p className="mt-10 text-gray-500">
-              Zatím tu nejsou žádné odhalené obrázky. Brzy je doplníme.
+              Zatím tu nejsou žádné odhalené obrázky. Jakmile redakce schválí
+              konkrétní příklad, objeví se tady i s původem a kontextem.
             </p>
           ) : (
             <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -66,8 +64,7 @@ export default async function OdhalenoIndexPage() {
             </div>
           )}
         </div>
-      </main>
-      <Footer />
+      </div>
     </>
   );
 }

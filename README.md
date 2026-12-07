@@ -1,0 +1,70 @@
+# JeToAI.cz
+
+Katalog aplikací a her vytvořených s pomocí umělé inteligence — a zároveň
+místo pro kritické myšlení o AI obsahu.
+
+**Vytvářej. Ukazuj. Sdílej.**
+
+## Co projekt umí
+
+- Neonový responzivní web se třemi synchronizovanými barevnými tématy.
+- Katalog s vyhledáváním, filtrováním a čtyřmi kategoriemi.
+- Pět vlastních funkčních aplikací a her v izolovaném sandboxu.
+- Detail aplikace se screenshoty, návodem, bezpečným spuštěním a sdílením.
+- Publikační formulář s validací, nahráváním obrázků a ruční moderací.
+- Ukládání příspěvků a obchodních poptávek do Universal Content API.
+- Dvanáct praktických návodů a veřejný JeToAI App Standard.
+- SEO: metadata, kanonické URL, JSON-LD, sitemap, robots a read-only audit.
+
+## Stack
+
+Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS, Vercel.
+Obsah a média: Universal Content API (Laravel, VPS). Žádná vlastní databáze
+v Next.js aplikaci.
+
+## Lokální vývoj
+
+```bash
+npm install
+npm run dev
+# http://localhost:3000
+```
+
+Proměnné prostředí viz `.env.local` (nikdy se necommituje):
+
+```bash
+UCA_BASE_URL=https://content-api.darbujan.com
+UCA_PROJECT_SLUG=jetoai
+UCA_API_TOKEN=uca_...
+```
+
+## Validace
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run seo:audit https://jetoai.cz
+```
+
+## Dokumentace
+
+- [Vize](VISION.md)
+- [Audit](docs/AUDIT.md)
+- [Architektura](docs/ARCHITECTURE.md)
+- [Bezpečnost](docs/SECURITY.md)
+- [SEO](docs/SEO.md)
+- [Publikování](docs/PUBLISHING.md)
+- [App Standard](docs/APP_STANDARD.md)
+- [Monetizace](docs/MONETIZATION.md)
+- [Provoz](docs/OPERATIONS.md)
+- [Roadmapa](docs/ROADMAP.md)
+- [Vize tržiště](docs/AI_MARKETPLACE_VISION.md)
+
+## Stav
+
+Redakční katalog, spouštění aplikací, publikování do karantény a obchodní
+poptávky jsou hotové. Účty tvůrců, veřejné nahrávání HTML a platby jsou
+připravené nebo záměrně vypnuté do dodání chybějících credentials a
+bezpečnostní infrastruktury. Podrobnosti v [docs/ROADMAP.md](docs/ROADMAP.md).

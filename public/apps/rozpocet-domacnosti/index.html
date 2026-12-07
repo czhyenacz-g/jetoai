@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rozpočet domácnosti — JeToAI.cz</title>
+<style>
+  :root{
+    color-scheme:dark;
+    --bg:#040d10;--surface:#071a20;--surface2:#0b2730;--line:rgba(190,242,100,.14);
+    --text:#f2fff8;--muted:#9fc4bb;--accent:#22d3ee;--accent2:#84cc16;--accent3:#bef264;
+    --ok:#bef264;--warn:#fbbf24;--bad:#fb7185;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 520px at 10% -10%, rgba(34,211,238,.24), transparent 70%),
+      radial-gradient(800px 520px at 95% 0%, rgba(132,204,22,.16), transparent 70%),
+      var(--bg);
+    padding:20px;
+  }
+  .wrap{max-width:1120px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:19px}
+  .dot{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 30px rgba(34,211,238,.45);font-size:18px;color:#04202a}
+  .brand span{background:linear-gradient(90deg,var(--accent),var(--accent3));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:18px;align-items:start}
+  .panel{background:linear-gradient(160deg,rgba(34,211,238,.08),transparent 55%),var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+  h1{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 16px}
+  label{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin:0 0 6px;text-transform:uppercase}
+  .income{display:flex;align-items:center;gap:12px;background:#03161c;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .income input{border:0;background:transparent;color:var(--text);font:inherit;font-size:26px;font-weight:800;width:100%;outline:none;font-variant-numeric:tabular-nums}
+  .income .unit{color:var(--muted);font-weight:700}
+  .expenses{margin-top:18px;display:flex;flex-direction:column;gap:9px}
+  .expense{display:grid;grid-template-columns:minmax(0,1fr) 130px 34px;gap:8px;align-items:center}
+  .expense input{width:100%;background:#03161c;border:1px solid var(--line);border-radius:11px;color:var(--text);padding:10px 11px;font:inherit;font-size:14px;outline:none}
+  .expense input:focus{border-color:rgba(34,211,238,.8);box-shadow:0 0 0 3px rgba(34,211,238,.14)}
+  .expense input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
+  .del{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:10px;width:34px;height:38px;cursor:pointer;font-size:16px;line-height:1}
+  .del:hover{color:#fff;border-color:rgba(251,113,133,.6);background:rgba(251,113,133,.12)}
+  .add{margin-top:10px;border:1px dashed rgba(34,211,238,.4);background:rgba(34,211,238,.06);color:var(--accent);border-radius:11px;padding:10px;width:100%;font:inherit;font-weight:700;cursor:pointer}
+  .add:hover{background:rgba(34,211,238,.12)}
+  .results{display:grid;gap:12px}
+  .result{border:1px solid var(--line);border-radius:15px;padding:15px 16px;background:#03161c;position:relative;overflow:hidden}
+  .result .k{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:800}
+  .result .v{font-size:29px;font-weight:900;letter-spacing:-.03em;margin-top:4px;font-variant-numeric:tabular-nums}
+  .result .n{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
+  .result.balance{border-color:rgba(132,204,22,.45);background:linear-gradient(140deg,rgba(132,204,22,.14),#03161c 60%)}
+  .result.balance .v{color:var(--ok)}
+  .result.negative{border-color:rgba(251,113,133,.5);background:linear-gradient(140deg,rgba(251,113,133,.14),#03161c 60%)}
+  .result.negative .v{color:var(--bad)}
+  .meter{height:9px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin-top:10px}
+  .meter > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .35s ease}
+  .shares{margin-top:14px}
+  .share{display:grid;grid-template-columns:96px minmax(0,1fr) 78px;gap:10px;align-items:center;font-size:12px;margin:7px 0;color:var(--muted)}
+  .share .bar{height:7px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+  .share .bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:99px;transition:width .35s ease}
+  .share .val{text-align:right;font-variant-numeric:tabular-nums;color:var(--text)}
+  .actions{display:flex;gap:9px;margin-top:16px}
+  .actions button{flex:1;border:1px solid var(--line);background:var(--surface2);color:var(--text);border-radius:11px;padding:10px;font:inherit;font-weight:700;cursor:pointer}
+  .actions button:hover{border-color:rgba(34,211,238,.6)}
+  .note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:12px}
+  .pos{color:var(--ok)}.neg{color:var(--bad)}
+  @media (max-width:860px){
+    body{padding:14px}
+    .grid{grid-template-columns:1fr}
+    .expense{grid-template-columns:minmax(0,1fr) 104px 34px}
+  }
+   @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="dot">📊</div>Rozpočet <span>domácnosti</span></div>
+    <div class="tag">Bez registrace · počítá jen v prohlížeči</div>
+  </header>
+
+  <div class="grid">
+    <section class="panel" aria-labelledby="setup">
+      <h1 id="setup">Měsíční rozpočet</h1>
+      <p class="sub">Zadej čistý příjem a výdaje. Zůstatek, míra úspor i denní limit se přepočítají okamžitě.</p>
+
+      <label for="income">Čistý měsíční příjem</label>
+      <div class="income">
+        <input id="income" type="number" inputmode="numeric" min="0" step="100" value="42000" aria-label="Čistý měsíční příjem v Kč">
+        <span class="unit">Kč</span>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:end;margin-top:20px">
+        <label style="margin:0">Výdaje</label>
+        <span style="font-size:12px;color:var(--muted)">Celkem <strong id="expTotal" style="color:var(--text)">0 Kč</strong></span>
+      </div>
+      <div class="expenses" id="expenses"></div>
+      <button class="add" id="add">+ Přidat výdaj</button>
+
+      <div class="actions">
+        <button id="sample">Obnovit vzor</button>
+        <button id="zero">Vynulovat výdaje</button>
+      </div>
+      <p class="note">Aplikace neukládá ani neposílá žádná data. Po obnovení stránky se vše resetuje. Výsledek je orientační, nejde o finanční poradenství.</p>
+    </section>
+
+    <aside class="panel" aria-live="polite">
+      <div class="results">
+        <div class="result balance" id="balanceCard">
+          <div class="k">Zůstatek na konci měsíce</div>
+          <div class="v" id="balance">—</div>
+          <div class="n" id="balanceNote">Zadej příjem a výdaje.</div>
+        </div>
+        <div class="result">
+          <div class="k">Míra úspor</div>
+          <div class="v" id="savings">—</div>
+          <div class="meter"><i id="savingsBar" style="width:0%"></i></div>
+          <div class="n">Podíl příjmu, který zůstane po zaplacení výdajů.</div>
+        </div>
+        <div class="result">
+          <div class="k">Bezpečný denní limit</div>
+          <div class="v" id="daily">—</div>
+          <div class="n">Kolik můžeš v průměru utratit denně ze zůstatku.</div>
+        </div>
+        <div class="result">
+          <div class="k">Výdaje celkem</div>
+          <div class="v" id="total">—</div>
+          <div class="meter"><i id="totalBar" style="width:0%"></i></div>
+          <div class="n" id="totalNote">Podíl výdajů na příjmu.</div>
+        </div>
+      </div>
+
+      <div class="shares" id="shares"></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const DEFAULT = [
+    ["Bydlení", 15000],
+    ["Jídlo a nákupy", 9000],
+    ["Doprava", 3500],
+    ["Energie a služby", 2500],
+    ["Zábava a volný čas", 2000],
+    ["Ostatní", 1500],
+  ];
+  const fmt = new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 0 });
+  const incomeEl = document.getElementById("income");
+  const listEl = document.getElementById("expenses");
+  const totalEl = document.getElementById("expTotal");
+  const balEl = document.getElementById("balance");
+  const balNote = document.getElementById("balanceNote");
+  const balCard = document.getElementById("balanceCard");
+  const savEl = document.getElementById("savings");
+  const savBar = document.getElementById("savingsBar");
+  const dailyEl = document.getElementById("daily");
+  const totalV = document.getElementById("total");
+  const totalBar = document.getElementById("totalBar");
+  const totalNote = document.getElementById("totalNote");
+  const sharesEl = document.getElementById("shares");
+
+  function rows(){ return Array.from(listEl.querySelectorAll(".expense")); }
+  function readRows(){
+    return rows().map(r => ({
+      name: r.querySelector(".name").value.trim() || "Výdaj",
+      amount: Math.max(0, Number(r.querySelector(".amount").value) || 0),
+    }));
+  }
+  function addRow(name, amount){
+    const row = document.createElement("div");
+    row.className = "expense";
+    row.innerHTML = '<input class="name" type="text" aria-label="Název výdaje" placeholder="Název výdaje"><input class="amount" type="number" inputmode="numeric" min="0" step="100" aria-label="Částka výdaje v Kč" placeholder="0"><button class="del" type="button" title="Odebrat výdaj" aria-label="Odebrat výdaj">×</button>';
+    row.querySelector(".name").value = name || "";
+    row.querySelector(".amount").value = amount ?? "";
+    row.querySelector(".del").addEventListener("click", ()=>{ row.remove(); recalc(); });
+    row.querySelectorAll("input").forEach(i=>i.addEventListener("input", recalc));
+    listEl.appendChild(row);
+  }
+  function renderDefault(){
+    listEl.innerHTML = "";
+    DEFAULT.forEach(([n,a])=>addRow(n,a));
+    recalc();
+  }
+  function recalc(){
+    const income = Math.max(0, Number(incomeEl.value) || 0);
+    const items = readRows();
+    const total = items.reduce((s,i)=>s+i.amount,0);
+    const balance = income - total;
+    const savingsRate = income > 0 ? (balance / income) * 100 : 0;
+    const expenseRate = income > 0 ? (total / income) * 100 : 0;
+    const daily = balance / 30;
+
+    totalEl.textContent = fmt.format(total) + " Kč";
+    balEl.textContent = (balance >= 0 ? "" : "−") + fmt.format(Math.abs(balance)) + " Kč";
+    balCard.classList.toggle("negative", balance < 0);
+    if(income <= 0){
+      balNote.textContent = "Zadej příjem pro výpočet.";
+    } else if(balance < 0){
+      balNote.textContent = "Výdaje převyšují příjem o " + fmt.format(Math.abs(balance)) + " Kč.";
+    } else {
+      balNote.textContent = "Z příjmu " + fmt.format(income) + " Kč ti zůstane " + fmt.format(balance) + " Kč.";
+    }
+    savEl.textContent = income > 0 ? (Math.round(savingsRate * 10) / 10).toLocaleString("cs-CZ") + " %" : "—";
+    savBar.style.width = Math.max(0, Math.min(100, savingsRate)) + "%";
+    savBar.style.background = savingsRate < 0 ? "linear-gradient(90deg,#fb7185,#f97316)" : "";
+    dailyEl.textContent = income > 0 ? (balance >= 0 ? fmt.format(Math.max(0,daily)) + " Kč" : "−" + fmt.format(Math.abs(daily)) + " Kč") : "—";
+    totalV.textContent = income > 0 ? fmt.format(total) + " Kč" : "—";
+    totalBar.style.width = Math.max(0, Math.min(100, expenseRate)) + "%";
+    totalBar.style.background = expenseRate > 100 ? "linear-gradient(90deg,#fb7185,#f97316)" : "";
+    totalNote.textContent = income > 0 ? "Výdaje tvoří " + Math.round(expenseRate) + " % příjmu." : "Zadej příjem pro výpočet.";
+
+    sharesEl.innerHTML = "";
+    if(total > 0){
+      items.filter(i=>i.amount>0).sort((a,b)=>b.amount-a.amount).forEach(i=>{
+        const pct = (i.amount/total)*100;
+        const d = document.createElement("div");
+        d.className = "share";
+        d.innerHTML = '<span title="'+escapeAttr(i.name)+'">'+escapeHtml(i.name)+'</span><span class="bar"><i style="width:'+pct.toFixed(1)+'%"></i></span><span class="val">'+fmt.format(i.amount)+' Kč</span>';
+        sharesEl.appendChild(d);
+      });
+    }
+  }
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  function escapeAttr(s){return escapeHtml(s).replace(/`/g,"&#96;");}
+
+  document.getElementById("add").addEventListener("click", ()=>{ addRow("", ""); recalc(); const inputs = listEl.querySelectorAll(".name"); if(inputs.length) inputs[inputs.length-1].focus(); });
+  document.getElementById("sample").addEventListener("click", ()=>{ incomeEl.value = 42000; renderDefault(); });
+  document.getElementById("zero").addEventListener("click", ()=>{ rows().forEach(r=>r.querySelector(".amount").value = 0); recalc(); });
+  incomeEl.addEventListener("input", recalc);
+
+  renderDefault();
+})();
+</script>
+</body>
+</html>
