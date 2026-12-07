@@ -42,7 +42,7 @@ export function getSubmissionGate(): SubmissionGate {
   return {
     open: false,
     reason:
-      "Přijímání výtvorů je dočasně pozastavené, dokud nedokončíme ochranu proti botům. Napiš nám na info@jetoai.cz a domluvíme se.",
+      "Přijímání výtvorů je dočasně pozastavené, dokud nedokončíme ochranu proti botům.",
   };
 }
 

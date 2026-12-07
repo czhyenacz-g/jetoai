@@ -64,6 +64,8 @@ npm run seo:audit https://jetoai.cz
 - [Hosting a komerční podmínky](docs/HOSTING.md)
 - [Roadmapa](docs/ROADMAP.md)
 - [Finalizační audit](docs/FINAL_AUDIT.md)
+- [Ruční kroky](docs/MANUAL_STEPS.md)
+- [Rate limiting](docs/RATE_LIMITING.md)
 - [Vize tržiště](docs/AI_MARKETPLACE_VISION.md)
 
 ## Stav

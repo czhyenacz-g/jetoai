@@ -38,8 +38,7 @@ export default function AddAppPage() {
 
       {!gate.open && (
         <div className="mt-6 rounded-2xl border border-amber-300/50 bg-amber-400/10 p-4 text-sm text-amber-100">
-          <strong>Přijímání výtvorů je dočasně pozastavené.</strong>{" "}
-          {gate.reason}{" "}
+          {gate.reason} Napiš nám na{" "}
           <a href="mailto:info@jetoai.cz" className="underline">info@jetoai.cz</a>.
           Formulář můžeš dál používat pro přípravu a uložení konceptu.
         </div>
