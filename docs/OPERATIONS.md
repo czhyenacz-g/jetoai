@@ -27,9 +27,9 @@ Volitelné:
 | `NEXT_PUBLIC_PUBLICATION_PRICE_CENTS` | cena v centech |
 | `NEXT_PUBLIC_PUBLISHING_LAUNCH_FREE` | zaváděcí režim |
 | `NEXT_PUBLIC_PUBLISH_DAILY_LIMIT` | denní limit publikací |
-| `NEXT_PUBLIC_ACCOUNTS_ENABLED` | budoucí účty (dnes bez implementace) |
+| `NEXT_PUBLIC_ACCOUNTS_ENABLED` | zapne účty (implementováno, dnes vypnuto) |
 | `NEXT_PUBLIC_HTML_HOSTING_ENABLED` | budoucí HTML hosting (dnes vypnuto) |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET` | až při zapnutí účtů |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET` | povinné pro účty |
 
 `.env*` je v `.gitignore`. Token se nikdy neloguje.
 
@@ -55,9 +55,10 @@ Starý širší token `jetoai-web` byl 7. 12. 2026 revokován.
 
 ### Veřejné nahrávání
 
-Veřejné nahrávání je **zavřené**, dokud nejsou nastavené Turnstile klíče.
-`app/lib/submission-gate.ts` vyžaduje UCA + oba Turnstile klíče. V produkci
-`SUBMISSIONS_OPEN=true` bez Turnstile nic neotevře; v developmentu umožní
+Veřejné nahrávání je **zavřené**, dokud nejsou nastavené Turnstile klíče a
+účty. `app/lib/submission-gate.ts` vyžaduje UCA + oba Turnstile klíče +
+`isAuthConfigured()` v produkci. V produkci `SUBMISSIONS_OPEN=true` bez
+Turnstile nebo auth nic neotevře; v developmentu umožní
 testování. Formulář jde i při zavřeném nahrávání použít pro koncept.
 
 ### Notifikace
