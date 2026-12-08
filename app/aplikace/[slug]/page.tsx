@@ -165,7 +165,7 @@ export default async function AppDetailPage({
             fill
             priority
             sizes="(max-width: 1024px) 100vw, 60vw"
-            className="object-cover"
+            className="object-contain"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
           <a
