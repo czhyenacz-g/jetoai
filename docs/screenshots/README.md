@@ -55,6 +55,7 @@ prohlédnout, ale odeslání je vypnuté.
 | `auth-mobile-logged-in.webp` | mobil, přihlášený – avatar v hlavičce |
 | `auth-mobile-logged-out.webp` | mobil, nepřihlášený – ikona přihlášení |
 | `auth-mobile-menu.webp` | mobilní menu s profilem a odkazy |
+| `auth-mobile-avatar-menu.webp` | mobil, dropdown z avatara v hlavičce |
 
-Screenshoty jsou z lokálního testovacího účtu se simulovanou session; e-mail
-není v UI zobrazený.
+Screenshoty jsou z produkce `jetoai.cz` s dočasným testovacím účtem; e-mail
+není v UI ani v `/api/auth/me` vystavený.
