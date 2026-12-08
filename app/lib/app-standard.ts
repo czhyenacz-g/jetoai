@@ -1,4 +1,4 @@
-export const APP_STANDARD_VERSION = "1.0";
+export const APP_STANDARD_VERSION = "1.1";
 
 export const EXPORT_PROMPT = `Připrav moji aplikaci jako jediný samostatný HTML soubor index.html kompatibilní s JeToAI.cz. Veškeré HTML, CSS a JavaScript musí být obsaženy v jediném souboru. Aplikace musí fungovat bez vlastního backendu, externích knihoven, externích API, tajných klíčů a externích síťových požadavků. Maximální velikost souboru je 1 MB. Přizpůsob aplikaci mobilním telefonům a počítačům. Aplikace bude spuštěna v izolovaném iframe s omezenými oprávněními. Připrav také název, krátký popis, podrobný popis, návod k použití a doporučenou kategorii. Nepředpokládej dostupnost trvalého úložiště.`;
 
@@ -52,9 +52,9 @@ export const APP_STANDARD_RULES = [
   {
     title: "Prezentace",
     items: [
-      "Hlavní obrázek 16:9, ideálně 1600×900.",
-      "Až tři screenshoty nebo jeden GIF.",
-      "YouTube video, které ukazuje skutečnou funkčnost.",
+      "Hlavní obrázek 16:9, ideálně 1600×900 — povinný při publikaci.",
+      "Až tři screenshoty nebo jeden GIF — nepovinné.",
+      "YouTube video je doporučené, ne povinné. U budoucího placeného prodeje bude podmínkou.",
       "Popis bez přehánění, s jasným uvedením limitů.",
     ],
   },

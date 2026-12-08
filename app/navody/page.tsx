@@ -8,7 +8,7 @@ import { GUIDES, GUIDE_CATEGORIES } from "@/app/lib/guides";
 export const metadata: Metadata = {
   title: "Návody: od nápadu k publikované AI aplikaci",
   description:
-    "Praktické návody, jak vytvořit aplikaci nebo hru s AI, exportovat ji do HTML, nahrát screenshot a video a publikovat v katalogu.",
+    "Praktické návody, jak vytvořit aplikaci nebo hru s AI, exportovat ji do HTML, nahrát screenshot a volitelně video a publikovat v katalogu.",
   alternates: { canonical: "/navody" },
 };
 
@@ -37,7 +37,7 @@ export default function GuidesPage() {
           Od nápadu k publikované aplikaci
         </h1>
         <p className="mt-3 text-base leading-relaxed text-muted">
-          Praktické postupy pro tvorbu s AI, export, screenshoty, video i
+          Praktické postupy pro tvorbu s AI, export, screenshoty, volitelné video i
           publikování. Žádné teorie nazbyt — každý návod má kroky, které
           zvládneš dnes.
         </p>

@@ -166,7 +166,7 @@ export default async function GuidePage({
           <div className="mt-10 rounded-3xl border border-accent/30 bg-accent/10 p-6">
             <h2 className="font-display text-xl font-bold">Máš výtvor podle návodu?</h2>
             <p className="mt-1 text-sm text-muted">
-              Přidej ho do katalogu. Stačí odkaz, obrázek a krátké video.
+              Přidej ho do katalogu. Stačí odkaz nebo HTML, hlavní obrázek a popis. Video je nepovinné.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link href="/pridat" className="btn-primary text-sm">Přidat výtvor</Link>

@@ -30,6 +30,11 @@ export default async function MyAppsPage() {
     listRecords("apps", { actingIdentity: user.uuid, perPage: 50, maxPages: 2 }),
     getPublicationUsage(userKey).catch(() => null),
   ]);
+  const revisionParents = new Set(
+    records.records
+      .map((record) => Number(record.data?.revisionOf))
+      .filter((value) => Number.isInteger(value) && value > 0)
+  );
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -94,6 +99,15 @@ export default async function MyAppsPage() {
                     <span className={`rounded-full border px-2.5 py-1 text-[11px] font-bold ${status.className}`}>
                       {status.label}
                     </span>
+                    {typeof data.revisionOf === "number" ? (
+                      <span className="rounded-full border border-accent/40 bg-accent/10 px-2.5 py-1 text-[11px] font-bold text-accent">
+                        Nová verze
+                      </span>
+                    ) : revisionParents.has(record.id) ? (
+                      <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-bold text-muted">
+                        Veřejná verze
+                      </span>
+                    ) : null}
                     <span className="text-xs text-muted">#{record.id}</span>
                   </div>
                   <h2 className="mt-1.5 truncate font-display text-lg font-bold">{name}</h2>

@@ -18,9 +18,9 @@ zůstávají stejné.
 | Sekce | Pole | Limit / pravidlo |
 |---|---|---|
 | A | typ, název, krátký popis, podrobný popis, návod, kategorie, AI nástroje | název 3–80, tagline 20–160, popis 80–4000, návod 30–2000 |
-| B | hlavní obrázek, až 3 screenshoty, volitelný GIF | 2 MB / 2 MB / 5 MB, JPG/PNG/WebP/GIF |
-| C | YouTube video | povinné, jen youtube.com / youtu.be, 11znakové ID |
-| D | veřejná https URL aplikace | povinné; HTML upload je vypnutý |
+| B | hlavní obrázek, až 3 screenshoty, volitelný GIF | 2 MB / 2 MB / 5 MB, JPG/PNG/WebP/GIF; hlavní obrázek povinný při publikaci |
+| C | YouTube video | doporučené, nepovinné; jen youtube.com / youtu.be, 11znakové ID |
+| D | veřejná https URL nebo HTML soubor | povinné; HTML max. 1 MB a běží v sandboxu |
 | E | zájem o budoucí prodej | ano / možná / ne |
 | F | jméno, přezdívka, e-mail, bio, práva, pravidla, souhlas | e-mail nikdy veřejně |
 
@@ -29,7 +29,7 @@ zůstávají stejné.
 - Hlavní obrázek: 2 MB, doporučeno 16:9 (1600×900).
 - Screenshot: 2 MB, max. 3 soubory.
 - GIF: 5 MB, jen skutečný GIF.
-- HTML: 1 MB, jeden soubor — **nepřijímá se**, dokud není izolovaný hosting.
+- HTML: 1 MB, jeden soubor; přijímá se a běží v izolovaném sandboxu.
 - Celkem soubory v jednom requestu: **4 MB** (limit Vercel serverless funkce).
 - Denní limit publikací: 1 na tvůrce (vynucený evidencí).
 - Rate limit serveru: 3 příspěvky / hodina / IP, 5 poptávek / hodina / IP.
@@ -83,8 +83,10 @@ Data záznamu:
 }
 ```
 
-Média mají v `public_metadata.role` hodnotu `cover`, `screenshot` nebo `gif`.
-Cover je povinný; bez něj se záznam v katalogu nezobrazí.
+Média mají v `public_metadata.role` hodnotu `cover`, `screenshot`, `gif`
+nebo `html-app`. Hlavní obrázek (`cover`) je povinný při publikaci; bez něj
+server odeslání odmítne a záznam se v katalogu nezobrazí. Volitelně lze
+použít náhled z YouTube, který se stáhne až po výslovném pokynu uživatele.
 
 ### `interests`
 

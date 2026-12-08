@@ -78,6 +78,7 @@ export default async function AppDetailPage({
   const tools = app.aiTools.map((tool) => getAiTool(tool)?.name).filter(Boolean) as string[];
   const related = await getRelatedCatalogApps(app, 3);
   const url = `${SITE_URL}/aplikace/${app.slug}`;
+  const coverUrl = app.cover.src.startsWith("http") ? app.cover.src : `${SITE_URL}${app.cover.src}`;
   const video = app.videoUrl ? parseYouTubeUrl(app.videoUrl) : null;
   const playUrl = app.play.url;
   const external = app.play.kind === "external";
@@ -101,7 +102,7 @@ export default async function AppDetailPage({
       name: app.name,
       description: app.tagline,
       url,
-      image: `${SITE_URL}${app.cover.src}`,
+      image: coverUrl,
       applicationCategory: APPLICATION_CATEGORY[app.category],
       operatingSystem: "Web",
       browserRequirements: "Moderní prohlížeč s podporou JavaScriptu.",

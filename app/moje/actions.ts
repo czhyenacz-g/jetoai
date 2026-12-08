@@ -4,6 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/app/lib/auth";
 import { inspectHtmlFile } from "@/app/lib/html-upload";
+import { inspectUpload } from "@/app/lib/image-sniff";
+import { PUBLISHING } from "@/app/config/site";
+import { fetchYouTubeThumbnail } from "@/app/lib/youtube-thumbnail";
+import { parseYouTubeUrl } from "@/app/lib/youtube";
 import { isSafePublicUrl } from "@/app/lib/submission";
 import {
   checkPublicationLimit,
@@ -15,6 +19,7 @@ import {
 import {
   createRecord,
   deleteRecord,
+  downloadMediaFile,
   getRecord,
   updateMyProfile,
   updateRecord,
@@ -38,14 +43,54 @@ function appData(form: FormData, current: Record<string, unknown> = {}) {
     videoUrl: text(form, "videoUrl", 300),
     category: text(form, "category", 20),
     kind: text(form, "kind", 10) || "app",
+    aiTools: form.getAll("aiTools").map(String).filter(Boolean).slice(0, 8),
+    interest: text(form, "interest", 10) || (typeof current.interest === "string" ? current.interest : "mozna"),
+    tags: text(form, "tags", 200) || (typeof current.tags === "string" ? current.tags : ""),
   };
 }
 
 function logError(context: string, error: unknown) {
   console.error(
     context,
-    error instanceof UcaError ? `UCA ${error.status}` : error instanceof Error ? error.name : "unknown"
+    error instanceof UcaError ? `UCA ${error.status} ${error.message}` : error instanceof Error ? `${error.name}: ${error.message}` : String(error)
   );
+}
+
+async function copyRevisionMedia(
+  record: Awaited<ReturnType<typeof getRecord>>,
+  targetId: number,
+  actingIdentity: string,
+  currentCoverUuid: string | null
+): Promise<{ coverUuid: string | null; htmlUuid: string | null }> {
+  let coverUuid: string | null = null;
+  let htmlUuid: string | null = null;
+  const sources = (record.media ?? []).filter((item) => !item.source_media_id);
+
+  for (const media of sources) {
+    if (!media.mime_type.startsWith("image/") && media.mime_type !== "text/html") continue;
+    const isHtml = media.mime_type === "text/html";
+    const isGif = media.mime_type === "image/gif";
+    const isCover = !isHtml && !isGif && (currentCoverUuid ? media.uuid === currentCoverUuid : !coverUuid);
+    const role: "cover" | "screenshot" | "gif" | "html-app" = isHtml
+      ? "html-app"
+      : isGif
+        ? "gif"
+        : isCover
+          ? "cover"
+          : "screenshot";
+    const file = await downloadMediaFile(media, { actingIdentity });
+    if (!file) {
+      if (role === "cover" || role === "html-app") {
+        throw new UcaError("Původní médium se nepodařilo zkopírovat do nové verze.", 502);
+      }
+      continue;
+    }
+    const uploaded = await uploadMedia(targetId, file, role, { actingIdentity });
+    if (role === "cover") coverUuid = uploaded.uuid;
+    if (role === "html-app") htmlUuid = uploaded.uuid;
+  }
+
+  return { coverUuid, htmlUuid };
 }
 
 export async function createDraft(form: FormData): Promise<void> {
@@ -91,6 +136,8 @@ export async function updateMyApp(form: FormData): Promise<void> {
   const user = await requireUser("/moje");
   const id = Number(form.get("id"));
   const submit = form.get("submit") === "1";
+  let targetId = id;
+  let isRevision = false;
 
   if (!Number.isInteger(id) || id <= 0) {
     redirect("/moje?chyba=id");
@@ -104,6 +151,7 @@ export async function updateMyApp(form: FormData): Promise<void> {
     redirect("/moje?chyba=nenalezeno");
   }
 
+  isRevision = typeof record.data.revisionOf === "number";
   let data: Record<string, unknown> = appData(form, record.data);
   const userKey = publicationUserKeyFromIdentity(user.uuid);
   const playMode = form.get("playMode") === "html" ? "html" : "external";
@@ -112,83 +160,253 @@ export async function updateMyApp(form: FormData): Promise<void> {
   const currentHtmlMedia =
     typeof record.data.htmlMediaUuid === "string" && record.data.htmlMediaUuid.length > 0;
 
-  if (playMode === "html") {
-    if (!htmlEnabled) {
-      redirect(`/moje/${id}/upravit?chyba=html-vypnuto`);
+  const coverMode = form.get("coverMode") === "youtube" ? "youtube" : "upload";
+  const coverInput = form.get("cover");
+  const coverFile = coverInput instanceof File && coverInput.size > 0 ? coverInput : null;
+  const screenshotFiles = form
+    .getAll("screenshots")
+    .filter((item): item is File => item instanceof File && item.size > 0)
+    .slice(0, 3);
+  const gifInput = form.get("gif");
+  const gifFile = gifInput instanceof File && gifInput.size > 0 ? gifInput : null;
+
+  const imageMedia = (record.media ?? []).filter(
+    (item) => !item.source_media_id && item.mime_type.startsWith("image/")
+  );
+  const selectedCoverUuid =
+    typeof record.data.coverMediaUuid === "string" ? record.data.coverMediaUuid : null;
+  const currentCoverMedia =
+    (selectedCoverUuid ? imageMedia.find((item) => item.uuid === selectedCoverUuid) : null) ??
+    imageMedia.find((item) => item.public_metadata?.role === "cover") ??
+    imageMedia[0] ??
+    null;
+
+  if (playMode === "html" ? !htmlEnabled : false) {
+    redirect(`/moje/${targetId}/upravit?chyba=html-vypnuto`);
+  }
+
+  if (htmlFile instanceof File && htmlFile.size > 0) {
+    const inspected = await inspectHtmlFile(htmlFile);
+    if (!inspected.ok) {
+      redirect(`/moje/${targetId}/upravit?chyba=html`);
     }
+  }
 
-    data = { ...data, playKind: "html", appUrl: "" };
+  if (coverFile) {
+    const coverInfo = await inspectUpload(coverFile);
+    if (!coverInfo.kind || !["jpeg", "png", "webp"].includes(coverInfo.kind)) {
+      redirect(`/moje/${targetId}/upravit?chyba=cover`);
+    }
+    if (coverFile.size > PUBLISHING.maxCoverBytes) {
+      redirect(`/moje/${targetId}/upravit?chyba=cover`);
+    }
+  }
 
-    if (htmlFile instanceof File && htmlFile.size > 0) {
-      const inspected = await inspectHtmlFile(htmlFile);
-      if (!inspected.ok) {
-        redirect(`/moje/${id}/upravit?chyba=html`);
-      }
+  for (const screenshot of screenshotFiles) {
+    const info = await inspectUpload(screenshot);
+    if (!info.kind || !["jpeg", "png", "webp"].includes(info.kind) || screenshot.size > PUBLISHING.maxScreenshotBytes) {
+      redirect(`/moje/${targetId}/upravit?chyba=media`);
+    }
+  }
+
+  if (gifFile) {
+    const info = await inspectUpload(gifFile);
+    if (info.kind !== "gif" || gifFile.size > PUBLISHING.maxGifBytes) {
+      redirect(`/moje/${targetId}/upravit?chyba=media`);
+    }
+  }
+
+  const videoUrl = typeof data.videoUrl === "string" ? data.videoUrl : "";
+  let coverToUpload: File | null = coverFile;
+  if (!coverToUpload && coverMode === "youtube") {
+    const thumbnail = await fetchYouTubeThumbnail(videoUrl);
+    if (!thumbnail) {
+      redirect(`/moje/${targetId}/upravit?chyba=cover-youtube`);
+    }
+    coverToUpload = thumbnail.file;
+  }
+
+  let coverMediaUuid: string | null =
+    typeof data.coverMediaUuid === "string" && data.coverMediaUuid.length > 0
+      ? data.coverMediaUuid
+      : currentCoverMedia?.uuid ?? null;
+  let coverSource =
+    typeof data.coverSource === "string" ? data.coverSource : "upload";
+
+  if (record.status === "approved") {
+    try {
+      const revision = await createRecord(
+        "apps",
+        {
+          ...data,
+          revisionOf: record.id,
+          revisionCreatedAt: new Date().toISOString(),
+        },
+        { actingIdentity: user.uuid, status: "draft" }
+      );
+      targetId = revision.id;
+      isRevision = true;
       try {
-        // U schváleného výtvoru nesmíme nahrát nový HTML dřív, než ho
-        // vrátíme do pending. Jinak by UCA upload automaticky publikoval
-        // médium ještě před moderací nové verze.
-        if (record.status === "approved") {
-          await updateRecord("apps", id, { status: "pending" }, { actingIdentity: user.uuid });
-        }
-        const media = await uploadMedia(id, htmlFile, "html-app", {
-          actingIdentity: user.uuid,
-        });
+        const copied = await copyRevisionMedia(
+          record,
+          targetId,
+          user.uuid,
+          currentCoverMedia?.uuid ?? null
+        );
+        coverMediaUuid = copied.coverUuid;
+        coverSource = copied.coverUuid
+          ? (typeof record.data.coverSource === "string" ? record.data.coverSource : "upload")
+          : "upload";
         data = {
           ...data,
-          htmlMediaUuid: media.uuid,
-          htmlUpload: true,
+          revisionOf: record.id,
+          coverMediaUuid: copied.coverUuid,
+          coverSource,
+          htmlMediaUuid: copied.htmlUuid,
+          htmlUpload: Boolean(copied.htmlUuid),
         };
       } catch (error) {
-        logError("updateMyApp:html", error);
-        redirect(`/moje/${id}/upravit?chyba=uloziste`);
+        await deleteRecord("apps", targetId, { actingIdentity: user.uuid }).catch(() => undefined);
+        throw error;
       }
-    } else if (currentHtmlMedia) {
-      data = { ...data, htmlUpload: true };
-    } else if (submit) {
-      redirect(`/moje/${id}/upravit?chyba=html-chybi`);
+    } catch (error) {
+      logError("updateMyApp:revision", error);
+      targetId = id;
+      isRevision = false;
+      redirect(`/moje/${id}/upravit?chyba=uloziste`);
+    }
+  }
+
+  try {
+    if (coverToUpload) {
+      const media = await uploadMedia(targetId, coverToUpload, "cover", {
+        actingIdentity: user.uuid,
+      });
+      coverMediaUuid = media.uuid;
+      coverSource = coverMode === "youtube" ? "youtube" : "upload";
+    }
+    for (const screenshot of screenshotFiles) {
+      await uploadMedia(targetId, screenshot, "screenshot", { actingIdentity: user.uuid });
+    }
+    if (gifFile) {
+      await uploadMedia(targetId, gifFile, "gif", { actingIdentity: user.uuid });
+    }
+    if (htmlFile instanceof File && htmlFile.size > 0) {
+      const media = await uploadMedia(targetId, htmlFile, "html-app", {
+        actingIdentity: user.uuid,
+      });
+      data = {
+        ...data,
+        playKind: "html",
+        htmlMediaUuid: media.uuid,
+        htmlUpload: true,
+      };
+    }
+  } catch (error) {
+    logError("updateMyApp:media", error);
+    redirect(`/moje/${targetId}/upravit?chyba=uloziste`);
+  }
+
+  data = {
+    ...data,
+    coverMediaUuid,
+    coverSource,
+  };
+
+  if (playMode === "html") {
+    const slug =
+      typeof record.data.slug === "string" && record.data.slug.length > 0
+        ? record.data.slug
+        : `vytvor-${id}`;
+    const sandboxBase = (process.env.JETOAI_SANDBOX_BASE_URL ?? "https://sandbox.jetoai.cz").replace(/\/$/, "");
+    data = {
+      ...data,
+      playKind: "html",
+      appUrl: `${sandboxBase}/${slug}/`,
+      appUrlKind: "html",
+      iframeAllowed: true,
+      htmlMediaUuid:
+        typeof data.htmlMediaUuid === "string"
+          ? data.htmlMediaUuid
+          : currentHtmlMedia
+            ? record.data.htmlMediaUuid
+            : null,
+      htmlUpload: true,
+    };
+    if (submit && !data.htmlMediaUuid) {
+      redirect(`/moje/${targetId}/upravit?chyba=html-chybi`);
     }
   } else {
     const appUrl = typeof data.appUrl === "string" ? data.appUrl : "";
     if (submit && !isSafePublicUrl(appUrl)) {
-      redirect(`/moje/${id}/upravit?chyba=url`);
+      redirect(`/moje/${targetId}/upravit?chyba=url`);
     }
     data = {
       ...data,
       playKind: "external",
+      appUrlKind: "external",
+      iframeAllowed: false,
     };
   }
 
+  if (submit && !coverMediaUuid) {
+    redirect(`/moje/${targetId}/upravit?chyba=cover-chybi`);
+  }
+
   if (submit) {
+    const name = typeof data.name === "string" ? data.name : "";
+    const tagline = typeof data.tagline === "string" ? data.tagline : "";
+    const category = typeof data.category === "string" ? data.category : "";
+    const description = typeof data.description === "string" ? data.description : "";
+    const howTo = typeof data.howTo === "string" ? data.howTo : "";
+    const aiTools = Array.isArray(data.aiTools) ? data.aiTools : [];
+    const videoUrl = typeof data.videoUrl === "string" ? data.videoUrl.trim() : "";
+    if (name.length < 3) redirect(`/moje/${targetId}/upravit?chyba=nazev`);
+    if (tagline.length < 20) redirect(`/moje/${targetId}/upravit?chyba=tagline`);
+    if (!category) redirect(`/moje/${targetId}/upravit?chyba=kategorie`);
+    if (aiTools.length === 0) redirect(`/moje/${targetId}/upravit?chyba=ai-nastroje`);
+    if (description.length < 80) redirect(`/moje/${targetId}/upravit?chyba=popis`);
+    if (howTo.length < 30) redirect(`/moje/${targetId}/upravit?chyba=navod`);
+    if (videoUrl && !parseYouTubeUrl(videoUrl)) redirect(`/moje/${targetId}/upravit?chyba=video`);
+  }
+
+  if (submit) {
+    let alreadyCounted = true;
+    let usage: Awaited<ReturnType<typeof getPublicationUsage>> | null = null;
     try {
-      const alreadyCounted = await hasPublicationEntry(userKey, id);
+      alreadyCounted = isRevision ? true : await hasPublicationEntry(userKey, targetId);
       if (!alreadyCounted) {
-        const usage = await getPublicationUsage(userKey);
+        usage = await getPublicationUsage(userKey);
         const limit = checkPublicationLimit(usage);
         if (!limit.ok) {
-          redirect(`/moje/${id}/upravit?chyba=limit`);
+          redirect(`/moje/${targetId}/upravit?chyba=limit`);
         }
       }
+    } catch (error) {
+      if (error instanceof Error && error.message === "NEXT_REDIRECT") throw error;
+      logError("updateMyApp:quota", error);
+      redirect(`/moje/${targetId}/upravit?chyba=uloziste`);
+    }
 
+    try {
       await updateRecord(
         "apps",
-        id,
+        targetId,
         { data, status: "pending" },
         { actingIdentity: user.uuid }
       );
 
-      if (!alreadyCounted) {
-        const usage = await getPublicationUsage(userKey);
+      if (!alreadyCounted && !isRevision && usage) {
         await recordPublication({
           userKey,
           appSlug: typeof record.data.slug === "string" ? record.data.slug : String(data.name),
-          appRecordId: id,
+          appRecordId: targetId,
           usage,
         });
       }
     } catch (error) {
       logError("updateMyApp:submit", error);
-      redirect(`/moje/${id}/upravit?chyba=uloziste`);
+      redirect(`/moje/${targetId}/upravit?chyba=uloziste`);
     }
 
     revalidatePath("/moje");
@@ -199,17 +417,17 @@ export async function updateMyApp(form: FormData): Promise<void> {
   try {
     await updateRecord(
       "apps",
-      id,
+      targetId,
       { data },
       { actingIdentity: user.uuid }
     );
   } catch (error) {
     logError("updateMyApp:save", error);
-    redirect(`/moje/${id}/upravit?chyba=uloziste`);
+    redirect(`/moje/${targetId}/upravit?chyba=uloziste`);
   }
 
   revalidatePath("/moje");
-  redirect(`/moje/${id}/upravit?ulozene=1`);
+  redirect(`/moje/${targetId}/upravit?ulozene=1`);
 }
 
 export async function deleteMyApp(form: FormData): Promise<void> {

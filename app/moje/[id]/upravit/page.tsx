@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/app/components/Breadcrumbs";
-import { CATEGORIES } from "@/app/config/site";
+import { AI_TOOLS, CATEGORIES } from "@/app/config/site";
 import { requireUser } from "@/app/lib/auth";
-import { getRecord, UcaError } from "@/app/lib/uca";
+import { getRecord, signedMediaUrl, UcaError } from "@/app/lib/uca";
 import { HtmlPlayFields } from "@/app/components/HtmlPlayFields";
+import { EditPresentationFields } from "@/app/components/EditPresentationFields";
+import { EditSubmitButtons } from "@/app/components/EditSubmitButtons";
 import { updateMyApp } from "../../actions";
 
 export const metadata: Metadata = {
@@ -54,6 +56,26 @@ export default async function EditMyAppPage({
         : htmlEnabled
           ? "html"
           : "external";
+
+  const imageMedia = (record.media ?? []).filter(
+    (item) => !item.source_media_id && item.mime_type.startsWith("image/")
+  );
+  const selectedCoverUuid = typeof data.coverMediaUuid === "string" ? data.coverMediaUuid : null;
+  const currentCoverMedia =
+    (selectedCoverUuid ? imageMedia.find((item) => item.uuid === selectedCoverUuid) : null) ??
+    imageMedia.find((item) => {
+      const role = item.public_metadata?.role;
+      return role === "cover";
+    }) ??
+    imageMedia[0] ??
+    null;
+  let currentCoverUrl = currentCoverMedia?.public_url ?? null;
+  if (!currentCoverUrl && currentCoverMedia) {
+    currentCoverUrl = await signedMediaUrl(currentCoverMedia.uuid, {
+      actingIdentity: user.uuid,
+    }).catch(() => null);
+  }
+
   const statusLabels: Record<string, string> = {
     draft: "Koncept",
     pending: "Čeká na kontrolu",
@@ -89,9 +111,31 @@ export default async function EditMyAppPage({
                 ? "Vyber HTML soubor hry. Bez něj nejde výtvor odeslat ke kontrole."
                 : query.chyba === "html-vypnuto"
                   ? "Nahrávání HTML souborů je dočasně vypnuté."
-                  : query.chyba === "url"
-                    ? "Veřejná adresa musí začínat https://."
-                    : "Uložení se nepovedlo. Zkus to znovu."}
+                  : query.chyba === "cover-chybi"
+                    ? "Přidej hlavní obrázek. Bez něj nejde výtvor odeslat ke kontrole."
+                    : query.chyba === "cover"
+                      ? "Hlavní obrázek musí být JPG, PNG nebo WebP do 2 MB."
+                      : query.chyba === "cover-youtube"
+                        ? "Náhled z YouTube se nepodařilo načíst. Nahraj vlastní obrázek nebo zkontroluj odkaz na video."
+                        : query.chyba === "media"
+                          ? "Screenshoty musí být JPG, PNG nebo WebP do 2 MB, GIF do 5 MB."
+                          : query.chyba === "url"
+                            ? "Veřejná adresa musí začínat https://."
+                            : query.chyba === "nazev"
+                              ? "Název musí mít aspoň 3 znaky."
+                              : query.chyba === "tagline"
+                                ? "Krátký popis musí mít aspoň 20 znaků."
+                                : query.chyba === "kategorie"
+                                  ? "Vyber kategorii."
+                                  : query.chyba === "ai-nastroje"
+                                    ? "Vyber aspoň jeden použitý AI nástroj."
+                                    : query.chyba === "popis"
+                                      ? "Podrobný popis musí mít aspoň 80 znaků."
+                                      : query.chyba === "navod"
+                                        ? "Návod k použití musí mít aspoň 30 znaků."
+                                        : query.chyba === "video"
+                                          ? "Vlož platný odkaz na YouTube video, nebo pole nech prázdné."
+                                          : "Uložení se nepovedlo. Zkus to znovu."}
         </div>
       )}
 
@@ -120,6 +164,11 @@ export default async function EditMyAppPage({
           hasHtml={hasHtml}
         />
 
+        <EditPresentationFields
+          currentCoverUrl={currentCoverUrl}
+          initialVideoUrl={text("videoUrl")}
+        />
+
         <div>
           <label htmlFor="name" className="mb-1.5 block text-sm font-semibold">Název *</label>
           <input id="name" name="name" defaultValue={text("name")} required maxLength={80} className="w-full rounded-xl border border-white/10 bg-bg px-3.5 py-2.5 text-sm text-ink" />
@@ -136,16 +185,39 @@ export default async function EditMyAppPage({
           <label htmlFor="howTo" className="mb-1.5 block text-sm font-semibold">Návod k použití</label>
           <textarea id="howTo" name="howTo" defaultValue={text("howTo")} maxLength={2000} rows={5} className="w-full rounded-xl border border-white/10 bg-bg px-3.5 py-2.5 text-sm text-ink" />
         </div>
-        <div>
-          <label htmlFor="videoUrl" className="mb-1.5 block text-sm font-semibold">YouTube video</label>
-          <input id="videoUrl" name="videoUrl" type="url" defaultValue={text("videoUrl")} className="w-full rounded-xl border border-white/10 bg-bg px-3.5 py-2.5 text-sm text-ink" />
-        </div>
 
+        <fieldset>
+          <legend className="mb-2 text-sm font-semibold">Použité AI nástroje</legend>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {AI_TOOLS.map((tool) => {
+              const checked = Array.isArray(data.aiTools) && data.aiTools.includes(tool.slug);
+              return (
+                <label key={tool.slug} className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm transition ${checked ? "border-accent/60 bg-accent/10 text-ink" : "border-white/10 bg-bg/60 text-muted hover:text-ink"}`}>
+                  <input type="checkbox" name="aiTools" value={tool.slug} defaultChecked={checked} className="h-4 w-4 accent-[rgb(var(--accent-rgb))]" />
+                  {tool.name}
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="tags" className="mb-1.5 block text-sm font-semibold">Štítky</label>
+            <input id="tags" name="tags" defaultValue={text("tags")} maxLength={200} className="w-full rounded-xl border border-white/10 bg-bg px-3.5 py-2.5 text-sm text-ink" />
+            <p className="mt-1 text-xs text-muted">Nepovinné, odděl čárkou.</p>
+          </div>
+          <div>
+            <label htmlFor="interest" className="mb-1.5 block text-sm font-semibold">Zájem o budoucí prodej</label>
+            <select id="interest" name="interest" defaultValue={text("interest") || "mozna"} className="w-full rounded-xl border border-white/10 bg-bg px-3.5 py-2.5 text-sm text-ink">
+              <option value="ano">Ano, chci výtvor v budoucnu prodávat</option>
+              <option value="mozna">Možná, rád si vyslechnu nabídku</option>
+              <option value="ne">Ne, chci ho pouze sdílet</option>
+            </select>
+          </div>
+        </div>
         <div className="flex flex-wrap gap-3 pt-2">
-          <button type="submit" name="submit" value="0" className="btn-ghost text-sm">Uložit</button>
-          <button type="submit" name="submit" value="1" className="btn-primary text-sm">
-            {record.status === "draft" ? "Odeslat ke kontrole" : "Uložit a odeslat znovu"}
-          </button>
+          <EditSubmitButtons />
           <Link href="/moje" className="ml-auto self-center text-sm text-muted underline underline-offset-4">Zpět</Link>
         </div>
         <p className="text-xs leading-relaxed text-muted">

@@ -14,6 +14,7 @@ import {
 } from "@/app/lib/uca";
 
 const UCA_BASE = (process.env.UCA_BASE_URL ?? "").replace(/\/$/, "");
+const SANDBOX_BASE = (process.env.JETOAI_SANDBOX_BASE_URL ?? "https://sandbox.jetoai.cz").replace(/\/$/, "");
 
 function text(value: unknown, max: number): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -54,13 +55,19 @@ function mapRecord(record: UcaRecord): CatalogApp | null {
   if (descriptionRaw.length < 40) return null;
 
   const media = (record.media ?? []).filter((item) => item.public_url);
+  const selectedCoverUuid =
+    typeof data.coverMediaUuid === "string" ? data.coverMediaUuid : null;
+  const coverCandidates = media.filter((item) => mediaRole(item) === "cover");
   const coverMedia =
-    media.find((item) => mediaRole(item) === "cover") ?? media[0] ?? null;
+    (selectedCoverUuid ? media.find((item) => item.uuid === selectedCoverUuid) : null) ??
+    coverCandidates.sort((a, b) => b.id - a.id)[0] ??
+    media[0] ??
+    null;
   const coverUrl = absoluteMediaUrl(coverMedia?.public_url ?? null);
   if (!coverMedia || !coverUrl) return null;
 
   const shots = media
-    .filter((item) => item.id !== coverMedia.id)
+    .filter((item) => item.id !== coverMedia.id && mediaRole(item) !== "cover")
     .map((item) => ({
       src: absoluteMediaUrl(item.public_url) ?? "",
       alt: `${name} – screenshot`,
@@ -74,10 +81,12 @@ function mapRecord(record: UcaRecord): CatalogApp | null {
     AI_TOOLS.some((allowed) => allowed.slug === tool)
   ) as CatalogApp["aiTools"];
 
-  const playUrl = text(data.appUrl, 500);
+  const baseSlug = text(data.slug, 60);
+  const playUrl =
+    text(data.appUrl, 500) ||
+    (data.playKind === "html" && baseSlug ? `${SANDBOX_BASE}/${baseSlug}/` : "");
   if (!playUrl.startsWith("https://")) return null;
 
-  const baseSlug = text(data.slug, 60);
   const appSlug =
     isValidSlug(baseSlug) && !SEED_APPS.some((app) => app.slug === baseSlug)
       ? baseSlug
@@ -157,9 +166,18 @@ const loadApproved = unstable_cache(
 
 export async function getRemoteApps(): Promise<CatalogApp[]> {
   const records = await loadApproved();
+  // Nová schválená revize nahrazuje předchozí veřejnou verzi. Starý záznam
+  // zůstává v UCA a v autorově historii, ale katalog zobrazuje jen nejnovější
+  // schválenou verzi.
+  const superseded = new Set<number>();
+  for (const record of records) {
+    const parent = Number(record.data?.revisionOf);
+    if (Number.isInteger(parent) && parent > 0) superseded.add(parent);
+  }
   const seen = new Set<string>();
   const apps: CatalogApp[] = [];
   for (const record of records) {
+    if (superseded.has(record.id)) continue;
     const app = mapRecord(record);
     if (!app || seen.has(app.slug)) continue;
     seen.add(app.slug);

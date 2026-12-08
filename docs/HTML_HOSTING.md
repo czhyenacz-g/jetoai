@@ -111,3 +111,11 @@ U již schváleného výtvoru se před nahráním nového HTML nejdřív změní
 `pending`. Tím se zabrání tomu, aby UCA automaticky publikovala novou verzi
 ještě před moderací. Nový soubor zůstává private a do sandboxu se dostane až
 po schválení.
+
+
+## Revize publikovaného výtvoru
+
+Při úpravě schváleného výtvoru vznikne nový UCA record s `data.revisionOf`.
+Původní verze zůstává veřejná až do schválení nové revize. Katalog a sandbox
+sync zobrazí jen nejnovější schválenou revizi. Podrobnosti a návrh
+univerzálního verzování v UCA jsou v [VERSIONING.md](VERSIONING.md).

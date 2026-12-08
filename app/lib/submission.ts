@@ -147,8 +147,8 @@ export function validateSubmission(payload: SubmissionPayload): ValidationResult
   }
   const playKind = payload.playKind === "html" ? "html" : "external";
 
-  if (!parseYouTubeUrl(payload.videoUrl)) {
-    errors.videoUrl = "Vlož platný odkaz na YouTube video, které ukazuje funkčnost aplikace.";
+  if (payload.videoUrl.trim() && !parseYouTubeUrl(payload.videoUrl)) {
+    errors.videoUrl = "Vlož platný odkaz na YouTube video, nebo pole nech prázdné.";
   }
 
   if (playKind === "external" && !isSafePublicUrl(payload.appUrl)) {

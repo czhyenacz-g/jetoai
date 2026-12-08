@@ -24,7 +24,7 @@ const STEPS = [
   {
     n: "02",
     title: "Pošleš ho ke kontrole",
-    text: "Vyplníš jeden formulář: popis, kategorii, AI nástroje, obrázky a krátké YouTube video. Výtvor se uloží do karantény, nikoli hned na web.",
+    text: "Vyplníš jeden formulář: popis, kategorii, AI nástroje a hlavní obrázek. Krátké YouTube video doporučujeme, ale povinné není. Výtvor se uloží do karantény, nikoli hned na web.",
     detail: ["Kontrola je ruční.", "Ověřujeme funkčnost a soulad s pravidly.", "Ozveme se na e-mail, pokud něco chybí."],
   },
   {

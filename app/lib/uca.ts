@@ -10,6 +10,7 @@ export type UcaMedia = {
   height: number | null;
   public_url: string | null;
   public_metadata?: Record<string, unknown> | null;
+  source_media_id?: number | null;
   created_at?: string;
 };
 
@@ -241,6 +242,63 @@ export async function getPublicProfile(identityUuid: string): Promise<UcaIdentit
     `/api/v1/projects/${encodeURIComponent(config.project)}/profiles/${encodeURIComponent(identityUuid)}`
   );
   return payload.data;
+}
+
+export async function signedMediaUrl(
+  mediaUuid: string,
+  options: ActingOptions & { expiresIn?: number } = {}
+): Promise<string | null> {
+  const config = getUcaConfig();
+  if (!config) throw new UcaError("Universal Content API není nakonfigurované.", 503);
+  const payload = await ucaFetch<{ data?: { url?: string } }>(
+    `/api/v1/projects/${encodeURIComponent(config.project)}/media/${encodeURIComponent(mediaUuid)}/signed-url`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ expiresIn: options.expiresIn ?? 900 }),
+    },
+    12_000,
+    options.actingIdentity
+  );
+  return payload.data?.url ?? null;
+}
+
+export async function downloadMediaFile(
+  media: UcaMedia,
+  options: ActingOptions = {}
+): Promise<File | null> {
+  const url =
+    media.public_url ??
+    (await signedMediaUrl(media.uuid, {
+      actingIdentity: options.actingIdentity,
+      expiresIn: 600,
+    }));
+  if (!url) return null;
+
+  try {
+    const response = await fetch(url, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (!response.ok) return null;
+    const bytes = await response.arrayBuffer();
+    if (bytes.byteLength === 0 || bytes.byteLength > 10 * 1024 * 1024) return null;
+    const ext =
+      media.mime_type === "text/html"
+        ? "html"
+        : media.mime_type === "image/gif"
+          ? "gif"
+          : media.mime_type === "image/png"
+            ? "png"
+            : media.mime_type === "image/webp"
+              ? "webp"
+              : "jpg";
+    return new File([bytes], `media-${media.uuid}.${ext}`, {
+      type: media.mime_type,
+    });
+  } catch {
+    return null;
+  }
 }
 
 export async function uploadMedia(

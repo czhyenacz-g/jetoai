@@ -11,8 +11,11 @@ import {
   type CategorySlug,
 } from "@/app/config/site";
 import { EXPORT_PROMPT } from "@/app/lib/app-standard";
+import type { CatalogApp } from "@/app/lib/catalog";
 import { parseYouTubeUrl } from "@/app/lib/youtube";
 import { CopyText } from "./CopyText";
+import { PresentationFields } from "./PresentationFields";
+import { AppCard } from "./AppCard";
 
 type WizardKind = "app" | "game";
 type AppMode = "external" | "html";
@@ -31,6 +34,7 @@ type WizardState = {
   tags: string;
   videoUrl: string;
   interest: Interest;
+  coverMode: "upload" | "youtube";
 };
 
 const INITIAL: WizardState = {
@@ -46,6 +50,7 @@ const INITIAL: WizardState = {
   tags: "",
   videoUrl: "",
   interest: "mozna",
+  coverMode: "upload",
 };
 
 const STEPS = [
@@ -67,6 +72,7 @@ const FIELD_STEP: Record<string, number> = {
   screenshots: 4,
   gif: 4,
   videoUrl: 4,
+  coverMode: 4,
   category: 5,
   aiTools: 5,
   description: 5,
@@ -137,7 +143,7 @@ export function PublishingWizard({
       const raw = window.localStorage.getItem(DRAFT_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as { state?: Partial<WizardState>; step?: number };
-        if (parsed.state) setState((current) => ({ ...current, ...parsed.state, appMode: "external" }));
+        if (parsed.state) setState((current) => ({ ...current, ...parsed.state }));
         const savedStep = Math.min(6, Math.max(1, Number(parsed.step) || 1));
         const target = savedStep > 2 && !user ? 2 : savedStep;
         const requested = Math.min(6, Math.max(1, initialStep ?? target));
@@ -259,10 +265,51 @@ export function PublishingWizard({
   }
 
   const youtube = useMemo(() => parseYouTubeUrl(state.videoUrl), [state.videoUrl]);
-  const category = CATEGORIES.find((item) => item.slug === state.category);
   const tools = state.aiTools
     .map((slug) => AI_TOOLS.find((tool) => tool.slug === slug)?.name)
     .filter(Boolean);
+
+  const previewCover =
+    state.coverMode === "youtube" ? youtube?.thumbnailUrl ?? "" : coverPreview;
+  const previewApp: CatalogApp = {
+    slug: "nahled",
+    name: state.name.trim() || "Název výtvoru",
+    kind: state.kind,
+    category: (state.category || "ostatni") as CatalogApp["category"],
+    tagline: state.tagline.trim() || "Krátký popis výtvoru",
+    description: [state.description.trim() || "Podrobný popis."],
+    howTo: state.howTo.split(/\n+/).filter(Boolean),
+    aiTools: state.aiTools as CatalogApp["aiTools"],
+    author: { slug: "tvurce", name: user?.displayName ?? "Tvůj profil" },
+    publishedAt: new Date().toISOString().slice(0, 10),
+    updatedAt: new Date().toISOString().slice(0, 10),
+    cover: {
+      src: previewCover,
+      alt: `${state.name || "Výtvor"} – náhled v katalogu`,
+      width: 1600,
+      height: 900,
+    },
+    screenshots: [],
+    videoUrl: state.videoUrl || undefined,
+    play: {
+      kind: "external",
+      url: state.appMode === "html" ? "https://sandbox.jetoai.cz/" : state.appUrl || "https://example.com",
+      iframeAllowed: false,
+    },
+    tags: [],
+    featured: false,
+    license: "Podmínky použití určuje autor aplikace.",
+    dataNotice: "Data aplikace spravuje její autor.",
+    interestEnabled: state.interest !== "ne",
+  };
+
+  const missing = [
+    !previewCover ? { label: "hlavní obrázek", step: 4 } : null,
+    !state.category ? { label: "kategorii", step: 5 } : null,
+    state.aiTools.length === 0 ? { label: "použité AI nástroje", step: 5 } : null,
+    state.description.trim().length < 80 ? { label: "podrobný popis", step: 5 } : null,
+    state.howTo.trim().length < 30 ? { label: "návod k použití", step: 5 } : null,
+  ].filter((item): item is { label: string; step: number } => Boolean(item));
 
   function validateStep(target: number): boolean {
     const next: Record<string, string> = {};
@@ -289,8 +336,6 @@ export function PublishingWizard({
       }
     }
     if (target === 4) {
-      if (!cover) next.cover = "Hlavní obrázek je povinný.";
-      if (!youtube) next.videoUrl = "Vlož platný odkaz na YouTube video.";
       if (screenshots.length > PUBLISHING.maxScreenshots) next.screenshots = "Nejvýš 3 screenshoty.";
       if (cover && cover.size > PUBLISHING.maxCoverBytes) next.cover = "Hlavní obrázek může mít max. 2 MB.";
       if (screenshots.some((file) => file.size > PUBLISHING.maxScreenshotBytes)) {
@@ -319,6 +364,25 @@ export function PublishingWizard({
       if (!gateOpen) next.gate = gateReason ?? "Publikování je dočasně zavřené.";
     }
 
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  }
+
+  function validatePresentation(): boolean {
+    const next: Record<string, string> = {};
+    if (state.coverMode === "youtube") {
+      if (!youtube) next.videoUrl = "Pro náhled z YouTube nejdřív vlož platný odkaz na video.";
+    } else if (!cover) {
+      next.cover = "Hlavní obrázek je povinný při publikaci.";
+    }
+    if (state.videoUrl.trim() && !youtube) {
+      next.videoUrl = "Vlož platný odkaz na YouTube video, nebo pole nech prázdné.";
+    }
+    if (cover && cover.size > PUBLISHING.maxCoverBytes) next.cover = "Hlavní obrázek může mít max. 2 MB.";
+    if (screenshots.some((file) => file.size > PUBLISHING.maxScreenshotBytes)) {
+      next.screenshots = "Každý screenshot může mít max. 2 MB.";
+    }
+    if (gif && gif.size > PUBLISHING.maxGifBytes) next.gif = "GIF může mít max. 5 MB.";
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -369,13 +433,25 @@ export function PublishingWizard({
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (status === "sending") return;
+    if (!validateStep(1)) {
+      setStep(1);
+      return;
+    }
+    if (!validateStep(3)) {
+      setStep(3);
+      return;
+    }
+    if (!validatePresentation()) {
+      setStep(4);
+      return;
+    }
+    if (!validateStep(5)) {
+      setStep(5);
+      return;
+    }
     if (!validateStep(6)) return;
     if (!user) {
       setStep(2);
-      return;
-    }
-    if (!cover) {
-      setStep(4);
       return;
     }
 
@@ -396,13 +472,14 @@ export function PublishingWizard({
     body.set("interest", state.interest);
     body.set("tags", state.tags);
     body.set("playKind", state.appMode === "html" ? "html" : "external");
+    body.set("coverFromYoutube", state.coverMode === "youtube" ? "1" : "0");
     body.set("authorName", user.displayName);
     body.set("authorEmail", user.email ?? "");
     body.set("rights", "on");
     body.set("rules", "on");
     body.set("consent", "on");
     body.set("website", "");
-    body.set("cover", cover);
+    if (state.coverMode === "upload" && cover) body.set("cover", cover);
     screenshots.forEach((file) => body.append("screenshots", file));
     if (gif) body.set("gif", gif);
     if (state.appMode === "html" && htmlFile) body.set("htmlFile", htmlFile);
@@ -643,7 +720,11 @@ export function PublishingWizard({
               <input type="radio" name="appMode" value="html" checked={state.appMode === "html"} onChange={() => set("appMode", "html")} className="sr-only" />
               <span className="text-2xl" aria-hidden="true">📄</span>
               <span className="mt-2 block font-semibold text-ink">Mám vlastní HTML soubor</span>
-              <span className="mt-1 block text-xs leading-relaxed text-muted">Jediný index.html. Bezpečný hosting připravujeme, zatím jej nepřijímáme.</span>
+              <span className="mt-1 block text-xs leading-relaxed text-muted">
+                {htmlHostingEnabled
+                  ? "Jeden samostatný index.html. Spustí se v bezpečném sandboxu."
+                  : "Nahrávání HTML souborů zatím připravujeme. Zvol externí adresu."}
+              </span>
               <span className={`mt-2 inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold ${htmlHostingEnabled ? "border-lime-300/40 bg-lime-400/10 text-lime-200" : "border-amber-300/40 bg-amber-400/10 text-amber-200"}`}>
                 {htmlHostingEnabled ? "Připraveno" : "Připravujeme"}
               </span>
@@ -693,83 +774,26 @@ export function PublishingWizard({
 
       {step === 4 && (
         <section className="mt-4 rounded-3xl border border-white/10 bg-surface/60 p-5 sm:p-8">
-          <h2 className="font-display text-3xl font-extrabold tracking-tight">Ukaž, jak to vypadá.</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted">
-            První dojem rozhoduje. Stačí poctivý screenshot a krátké video —
-            nemusí to být profesionální.
-          </p>
-
-          <div className="mt-5 grid gap-5 sm:grid-cols-2">
-            <div>
-              <label htmlFor="wizard-cover" className="mb-1.5 block text-sm font-semibold">Hlavní obrázek *</label>
-              <input id="wizard-cover" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setCover(event.target.files?.[0] ?? null)} className="sr-only" />
-              <div className="flex items-center gap-2 rounded-xl border border-dashed border-white/20 bg-bg p-2">
-                <label htmlFor="wizard-cover" className="cursor-pointer rounded-lg bg-accent/20 px-3 py-1.5 text-xs font-semibold text-ink hover:bg-accent/30">Vybrat obrázek</label>
-                <span className="min-w-0 truncate text-xs text-muted">{cover?.name ?? "Nevybráno"}</span>
-              </div>
-              <p className="mt-1 text-xs text-muted">16:9, max. 2 MB. Náhled se zobrazí níže.</p>
-              {errors.cover && <p className="mt-1 text-xs font-semibold text-rose-300">{errors.cover}</p>}
-            </div>
-            <div>
-              <label htmlFor="wizard-screens" className="mb-1.5 block text-sm font-semibold">Screenshoty</label>
-              <input id="wizard-screens" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={(event) => setScreenshots(Array.from(event.target.files ?? []).slice(0, 3))} className="sr-only" />
-              <div className="flex items-center gap-2 rounded-xl border border-dashed border-white/20 bg-bg p-2">
-                <label htmlFor="wizard-screens" className="cursor-pointer rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-ink hover:bg-white/15">Vybrat soubory</label>
-                <span className="min-w-0 truncate text-xs text-muted">{screenshots.length > 0 ? screenshots.map((file) => file.name).join(", ") : "Nevybráno"}</span>
-              </div>
-              <p className="mt-1 text-xs text-muted">Nepovinné, max. 3 soubory po 2 MB.</p>
-              {errors.screenshots && <p className="mt-1 text-xs font-semibold text-rose-300">{errors.screenshots}</p>}
-            </div>
-          </div>
-
-          <div className="mt-5 grid gap-5 sm:grid-cols-2">
-            <div>
-              <label htmlFor="wizard-gif" className="mb-1.5 block text-sm font-semibold">Animovaný GIF</label>
-              <input id="wizard-gif" type="file" accept="image/gif" onChange={(event) => setGif(event.target.files?.[0] ?? null)} className="sr-only" />
-              <div className="flex items-center gap-2 rounded-xl border border-dashed border-white/20 bg-bg p-2">
-                <label htmlFor="wizard-gif" className="cursor-pointer rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-ink hover:bg-white/15">Vybrat GIF</label>
-                <span className="min-w-0 truncate text-xs text-muted">{gif?.name ?? "Nevybráno"}</span>
-              </div>
-              <p className="mt-1 text-xs text-muted">Nepovinné, max. 5 MB. Celkem soubory do 4 MB.</p>
-              {errors.gif && <p className="mt-1 text-xs font-semibold text-rose-300">{errors.gif}</p>}
-            </div>
-            <div>
-              <label htmlFor="wizard-video" className="mb-1.5 block text-sm font-semibold">YouTube video *</label>
-              <input id="wizard-video" value={state.videoUrl} onChange={(event) => set("videoUrl", event.target.value)} type="url" placeholder="https://youtu.be/…" className={inputClass()} />
-              <p className="mt-1 text-xs text-muted">30 s až 3 min. Stačí záznam obrazovky. <Link href="/navody/youtube-video" className="text-accent underline underline-offset-4">Jak na YouTube</Link></p>
-              {errors.videoUrl && <p className="mt-1 text-xs font-semibold text-rose-300">{errors.videoUrl}</p>}
-            </div>
-          </div>
-
-          {(coverPreview || screenPreviews.length > 0 || youtube) && (
-            <div className="mt-6 grid gap-3 sm:grid-cols-3">
-              {coverPreview && (
-                <figure className="overflow-hidden rounded-2xl border border-white/10">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={coverPreview} alt="Náhled hlavního obrázku" className="aspect-video w-full object-cover" />
-                  <figcaption className="px-3 py-2 text-xs text-muted">Hlavní obrázek</figcaption>
-                </figure>
-              )}
-              {screenPreviews.map((url, index) => (
-                <figure key={url} className="overflow-hidden rounded-2xl border border-white/10">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={url} alt={`Screenshot ${index + 1}`} className="aspect-video w-full object-cover" />
-                  <figcaption className="px-3 py-2 text-xs text-muted">Screenshot {index + 1}</figcaption>
-                </figure>
-              ))}
-              {youtube && (
-                <figure className="overflow-hidden rounded-2xl border border-white/10">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={youtube.thumbnailUrl} alt="Náhled YouTube videa" className="aspect-video w-full object-cover" />
-                  <figcaption className="px-3 py-2 text-xs text-muted">YouTube video</figcaption>
-                </figure>
-              )}
-            </div>
-          )}
-
-          <p className="mt-4 text-xs leading-relaxed text-muted">
+          <PresentationFields
+            mode={state.coverMode}
+            onModeChange={(mode) => set("coverMode", mode)}
+            cover={cover}
+            onCoverChange={setCover}
+            coverPreview={coverPreview}
+            screenshots={screenshots}
+            onScreenshotsChange={setScreenshots}
+            screenshotPreviews={screenPreviews}
+            gif={gif}
+            onGifChange={setGif}
+            videoUrl={state.videoUrl}
+            onVideoUrlChange={(value) => set("videoUrl", value)}
+            youtube={youtube}
+            errors={errors}
+          />
+          <p className="mt-5 text-xs leading-relaxed text-muted">
             Soubory se neukládají do prohlížeče. Po obnovení stránky je budeš
-            muset vybrat znovu; textové údaje zůstanou.
+            muset vybrat znovu; textové údaje zůstanou. Hlavní obrázek je
+            povinný až při odeslání ke kontrole.
           </p>
         </section>
       )}
@@ -852,35 +876,17 @@ export function PublishingWizard({
           <p className="mt-2 text-sm leading-relaxed text-muted">Takto bude tvůj výtvor vypadat v katalogu. Kdykoli se můžeš vrátit a něco změnit.</p>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-[1.05fr_1fr]">
-            <div className="card overflow-hidden !rounded-2xl">
-              <div className="img-frame relative aspect-[16/9]">
-                {coverPreview ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={coverPreview} alt="Náhled katalogové karty" className="h-full w-full object-cover" />
-                ) : category ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={category.image.desktop} alt={category.image.alt} className="h-full w-full object-cover" />
-                ) : (
-                  <div className="grid h-full place-items-center text-sm text-muted">Hlavní obrázek</div>
-                )}
-                <span className="absolute left-3 top-3 rounded-full border border-white/20 bg-black/55 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur">
-                  {state.kind === "game" ? "Hra" : "Aplikace"}
-                </span>
-              </div>
-              <div className="p-4">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-                  {category?.icon} {category?.shortName ?? "Kategorie"} · {tools.join(" + ") || "AI nástroj"}
-                </div>
-                <h3 className="mt-1 font-display text-xl font-bold">{state.name || "Název výtvoru"}</h3>
-                <p className="mt-1 line-clamp-2 text-sm text-muted">{state.tagline || "Krátký popis"}</p>
-              </div>
-            </div>
+            <AppCard app={previewApp} preview />
 
             <div className="space-y-4 text-sm">
               <div className="rounded-2xl border border-white/10 bg-bg/60 p-4">
-                <div className="text-xs font-bold uppercase tracking-widest text-muted">Aplikace</div>
-                <div className="mt-1 break-all text-muted">{state.appUrl || "—"}</div>
-                <div className="mt-2 text-xs text-muted">Video: {youtube ? "připraveno" : "chybí"}</div>
+                <div className="text-xs font-bold uppercase tracking-widest text-muted">Spuštění</div>
+                <div className="mt-1 break-all text-muted">
+                  {state.appMode === "html" ? "HTML hra v bezpečném sandboxu JeToAI.cz" : state.appUrl || "—"}
+                </div>
+                <div className="mt-2 text-xs text-muted">
+                  Video: {youtube ? "připraveno" : "nepovinné – můžeš ho doplnit později"}
+                </div>
               </div>
               <div className="rounded-2xl border border-white/10 bg-bg/60 p-4">
                 <div className="text-xs font-bold uppercase tracking-widest text-muted">Jak to funguje</div>
@@ -892,6 +898,19 @@ export function PublishingWizard({
               </div>
             </div>
           </div>
+
+          {missing.length > 0 && (
+            <div className="mt-4 rounded-2xl border border-amber-300/40 bg-amber-400/10 p-4 text-xs text-amber-100">
+              <strong>Ještě chybí:</strong> {missing.map((item) => item.label).join(", ")}.
+              <div className="mt-2 flex flex-wrap gap-2">
+                {Array.from(new Set(missing.map((item) => item.step))).map((stepNumber) => (
+                  <button key={stepNumber} type="button" onClick={() => goTo(stepNumber)} className="rounded-lg border border-amber-300/40 px-2.5 py-1 text-xs font-semibold text-amber-100 hover:bg-amber-300/10">
+                    Doplnit krok {stepNumber}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="mt-6 space-y-3">
             {[

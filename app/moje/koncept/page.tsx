@@ -28,8 +28,9 @@ export default async function NewDraftPage() {
 
       <div className="mt-5 rounded-2xl border border-accent/30 bg-accent/10 px-4 py-3 text-sm leading-relaxed text-muted">
         <strong className="text-ink">Nahráváš hotovou HTML hru?</strong>{" "}
-        Po uložení konceptu otevři jeho úpravy a v části „Jak se má výtvor
-        spustit?“ vyber „Vlastní HTML hra“. Soubor můžeš nahrát i rovnou v{" "}
+        Po uložení konceptu otevři jeho úpravy. Tam nahraješ hlavní obrázek
+        a v části „Jak se má výtvor spustit?“ můžeš vybrat „Vlastní HTML hra“.
+        Vše můžeš udělat i rovnou v{" "}
         <Link href="/pridat" className="text-accent underline underline-offset-4">
           publikačním průvodci
         </Link>.
@@ -76,7 +77,7 @@ export default async function NewDraftPage() {
             <input id="appUrl" name="appUrl" type="url" placeholder="https://…" className="w-full rounded-xl border border-white/10 bg-bg px-3.5 py-2.5 text-sm text-ink" />
           </div>
           <div>
-            <label htmlFor="videoUrl" className="mb-1.5 block text-sm font-semibold">YouTube video</label>
+            <label htmlFor="videoUrl" className="mb-1.5 block text-sm font-semibold">YouTube video <span className="font-normal text-muted">(nepovinné)</span></label>
             <input id="videoUrl" name="videoUrl" type="url" placeholder="https://youtu.be/…" className="w-full rounded-xl border border-white/10 bg-bg px-3.5 py-2.5 text-sm text-ink" />
           </div>
         </div>

@@ -90,6 +90,12 @@ describe("validateSubmission", () => {
     if (!bad.ok) expect(bad.errors.playKind).toBeTruthy();
   });
 
+  it("povolí publikaci bez YouTube videa", () => {
+    const result = validateSubmission(payload({ videoUrl: "" }));
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.value.videoUrl).toBe("");
+  });
+
   it("odmítne odkazy, které nejsou YouTube", () => {
     const result = validateSubmission(payload({ videoUrl: "https://vimeo.com/123" }));
     expect(result.ok).toBe(false);

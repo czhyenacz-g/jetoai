@@ -43,9 +43,9 @@ aktualizováno 7. 12. 2026.
 
 ## Prezentace
 
-- Hlavní obrázek 16:9, ideálně 1600×900.
-- Až 3 screenshoty nebo 1 GIF.
-- YouTube video se skutečnou funkčností.
+- Hlavní obrázek 16:9, ideálně 1600×900 — povinný při publikaci.
+- Až 3 screenshoty nebo 1 GIF — nepovinné.
+- YouTube video se skutečnou funkčností — doporučené, nepovinné. U budoucího prodeje bude podmínkou.
 - Popis bez přehánění, s uvedením limitů.
 
 ## Bezpečné iframe
@@ -59,7 +59,7 @@ aktualizováno 7. 12. 2026.
 ## Publikování
 
 1. Otestuj aplikaci na mobilu i počítači.
-2. Připrav obrázky a video.
+2. Připrav hlavní obrázek; screenshoty a video jsou volitelné.
 3. Vyplň `/pridat` a odešli ke kontrole.
 4. Po schválení se výtvor objeví v katalogu.
 

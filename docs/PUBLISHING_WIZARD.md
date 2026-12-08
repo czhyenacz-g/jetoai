@@ -10,7 +10,7 @@ moderace zůstávají beze změny.
 2. **Přihlášení** — Google OAuth. Přeskočí se, pokud je uživatel přihlášený.
    Teprve tady se zobrazí výhody účtu.
 3. **Aplikace** — externí https URL, nebo HTML soubor v izolovaném sandboxu.
-4. **Prezentace** — hlavní obrázek, až 3 screenshoty, GIF, YouTube video.
+4. **Prezentace** — hlavní obrázek, volitelné screenshoty/GIF a volitelné YouTube video. Hlavní obrázek je povinný až při odeslání.
 5. **Detaily** — kategorie, AI nástroje, popis, návod, štítky, zájem o prodej.
 6. **Náhled** — katalogová karta, práva, pravidla, souhlas, odeslání.
 
@@ -28,8 +28,10 @@ moderace zůstávají beze změny.
   lze projít, ale odeslání je zakázané.
 - HTML varianta je aktivní: jeden soubor max. 1 MB, UTF-8, bez externích
   závislostí a síťových požadavků. Uloží se jako private médium a do
-  sandboxu se nasadí až po schválení. Mimořádně zůstává zavřená, dokud
-  nejsou OAuth + Turnstile credentials.
+  sandboxu se nasadí až po schválení.
+- Hlavní obrázek je povinný při odeslání, ale ne při ukládání konceptu.
+  YouTube video je volitelné; u budoucího placeného prodeje bude podmínkou.
+- Prezentační pole sdílí wizard i editace výtvoru.
 - U existujícího výtvoru lze HTML nahrát i v `/moje/{id}/upravit`; volba
   „Jak se má výtvor spustit?“ je vždy nahoře ve formuláři.
 - Turnstile widget je na posledním kroku, pokud je nakonfigurovaný.

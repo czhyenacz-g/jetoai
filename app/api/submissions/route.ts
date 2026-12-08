@@ -24,6 +24,7 @@ import {
   type SubmissionPayload,
 } from "@/app/lib/submission";
 import { verifyTurnstile } from "@/app/lib/turnstile";
+import { fetchYouTubeThumbnail } from "@/app/lib/youtube-thumbnail";
 import {
   UcaError,
   countRecords,
@@ -155,23 +156,42 @@ export async function POST(request: Request) {
   }
 
   const cover = form.get("cover");
-  if (!(cover instanceof File) || cover.size === 0) {
-    return NextResponse.json(
-      { ok: false, error: "Přidej hlavní obrázek aplikace.", fields: { cover: "Hlavní obrázek je povinný." } },
-      { status: 422 }
-    );
+  const coverFromYoutube = value(form, "coverFromYoutube") === "1";
+  let coverFile: File | null = null;
+
+  if (cover instanceof File && cover.size > 0) {
+    const coverInfo = await inspectUpload(cover);
+    if (!coverInfo.kind || !IMAGE_KINDS.has(coverInfo.kind)) {
+      return NextResponse.json(
+        { ok: false, error: "Hlavní obrázek musí být JPG, PNG nebo WebP.", fields: { cover: "Nepodporovaný formát." } },
+        { status: 422 }
+      );
+    }
+    if (cover.size > PUBLISHING.maxCoverBytes) {
+      return NextResponse.json(
+        { ok: false, error: "Hlavní obrázek je moc velký (limit 2 MB).", fields: { cover: "Maximálně 2 MB." } },
+        { status: 422 }
+      );
+    }
+    coverFile = cover;
+  } else if (coverFromYoutube) {
+    const thumbnail = await fetchYouTubeThumbnail(validation.value.videoUrl);
+    if (!thumbnail) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: "Náhled z YouTube se nepodařilo načíst. Nahraj vlastní obrázek nebo zkontroluj odkaz na video.",
+          fields: { cover: "Nepodařilo se použít náhled z YouTube." },
+        },
+        { status: 422 }
+      );
+    }
+    coverFile = thumbnail.file;
   }
 
-  const coverInfo = await inspectUpload(cover);
-  if (!coverInfo.kind || !IMAGE_KINDS.has(coverInfo.kind)) {
+  if (!coverFile) {
     return NextResponse.json(
-      { ok: false, error: "Hlavní obrázek musí být JPG, PNG nebo WebP.", fields: { cover: "Nepodporovaný formát." } },
-      { status: 422 }
-    );
-  }
-  if (cover.size > PUBLISHING.maxCoverBytes) {
-    return NextResponse.json(
-      { ok: false, error: "Hlavní obrázek je moc velký (limit 2 MB).", fields: { cover: "Maximálně 2 MB." } },
+      { ok: false, error: "Přidej hlavní obrázek aplikace.", fields: { cover: "Hlavní obrázek je povinný při publikaci." } },
       { status: 422 }
     );
   }
@@ -241,7 +261,7 @@ export async function POST(request: Request) {
   }
 
   const totalBytes =
-    cover.size +
+    coverFile.size +
     screenshots.reduce((sum, file) => sum + file.size, 0) +
     (gif instanceof File ? gif.size : 0) +
     (html?.size ?? 0);
@@ -370,7 +390,9 @@ export async function POST(request: Request) {
     recordCreated = true;
 
     try {
-      await uploadMedia(record.id, cover, "cover", { actingIdentity: user?.uuid });
+      const coverMedia = await uploadMedia(record.id, coverFile, "cover", {
+        actingIdentity: user?.uuid,
+      });
       for (const screenshot of screenshots) {
         await uploadMedia(record.id, screenshot, "screenshot", { actingIdentity: user?.uuid });
       }
@@ -378,33 +400,39 @@ export async function POST(request: Request) {
         await uploadMedia(record.id, gif, "gif", { actingIdentity: user?.uuid });
       }
 
+      const slug = slugify(validation.value.name);
+      const sandboxBase = (process.env.JETOAI_SANDBOX_BASE_URL ?? "https://sandbox.jetoai.cz").replace(/\/$/, "");
+      let htmlMediaUuid: string | null = null;
       if (html) {
         const htmlMedia = await uploadMedia(record.id, html, "html-app", {
           actingIdentity: user?.uuid,
         });
-        const sandboxBase = (process.env.JETOAI_SANDBOX_BASE_URL ?? "https://sandbox.jetoai.cz").replace(/\/$/, "");
-        await updateRecord(
-          "apps",
-          record.id,
-          {
-            data: {
-              ...validation.value,
-              slug: slugify(validation.value.name),
-              authorIdentityUuid: user?.uuid ?? null,
-              playKind: "html",
-              htmlMediaUuid: htmlMedia.uuid,
-              appUrl: `${sandboxBase}/${slugify(validation.value.name)}/`,
-              iframeAllowed: true,
-              source: "jetoai-web",
-              submittedAt: new Date().toISOString(),
-              consentAt: new Date().toISOString(),
-              appUrlKind: "html",
-              htmlUpload: true,
-            },
-          },
-          { actingIdentity: user?.uuid }
-        );
+        htmlMediaUuid = htmlMedia.uuid;
       }
+
+      await updateRecord(
+        "apps",
+        record.id,
+        {
+          data: {
+            ...validation.value,
+            slug,
+            authorIdentityUuid: user?.uuid ?? null,
+            playKind: html ? "html" : "external",
+            htmlMediaUuid,
+            appUrl: html ? `${sandboxBase}/${slug}/` : validation.value.appUrl,
+            iframeAllowed: html,
+            source: "jetoai-web",
+            submittedAt: new Date().toISOString(),
+            consentAt: new Date().toISOString(),
+            appUrlKind: html ? "html" : "external",
+            htmlUpload: Boolean(html),
+            coverMediaUuid: coverMedia.uuid,
+            coverSource: coverFromYoutube ? "youtube" : "upload",
+          },
+        },
+        { actingIdentity: user?.uuid }
+      );
     } catch (mediaError) {
       console.error("UCA media upload failed", mediaError);
       return NextResponse.json(

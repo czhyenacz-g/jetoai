@@ -26,7 +26,7 @@ export default function AppStandardPage() {
       "Technická specifikace aplikací a her publikovaných na JeToAI.cz.",
     url: `${SITE_URL}/app-standard`,
     inLanguage: "cs-CZ",
-    dateModified: "2026-12-07",
+    dateModified: "2026-12-08",
     author: { "@type": "Organization", name: "JeToAI.cz" },
   };
 
@@ -43,7 +43,7 @@ export default function AppStandardPage() {
         <p className="mt-3 text-base leading-relaxed text-muted">
           Co musí splnit aplikace nebo hra, aby mohla být publikovaná v katalogu.
           Dokument je psaný tak, aby mu rozuměl člověk i AI agent. Poslední
-          aktualizace: 7. prosince 2026.
+          aktualizace: 8. prosince 2026.
         </p>
       </div>
 
@@ -85,9 +85,9 @@ export default function AppStandardPage() {
           ))}
         </ul>
         <p className="mt-4 text-xs leading-relaxed text-muted">
-          Aktuální stav: veřejné nahrávání HTML souborů je záměrně vypnuté,
-          dokud nebude připravený oddělený izolovaný hosting. Přijímáme externí
-          aplikace na veřejné https:// adrese.
+          Aktuální stav: HTML soubory i externí aplikace lze publikovat.
+          HTML běží v izolovaném sandboxu na samostatné doméně a do katalogu
+          se dostane až po schválení.
         </p>
       </section>
 
@@ -108,8 +108,8 @@ export default function AppStandardPage() {
         <ol className="mt-4 space-y-3 text-sm text-muted">
           {[
             "Připrav aplikaci a otestuj ji na mobilu i počítači.",
-            "Připrav hlavní obrázek 16:9 a až tři screenshoty.",
-            "Nahraj krátké video na YouTube a zkontroluj, že jde vložit.",
+            "Připrav hlavní obrázek 16:9. Screenshoty a GIF jsou nepovinné.",
+            "Video na YouTube je doporučené, ale pro běžné publikování nepovinné.",
             "Vyplň formulář na /pridat a odešli ke kontrole.",
             "Po schválení se výtvor objeví v katalogu.",
           ].map((step, index) => (

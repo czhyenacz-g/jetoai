@@ -60,7 +60,7 @@ export const GUIDES: readonly Guide[] = [
       { type: "h", text: "4. Nech si vysvětlit kód" },
       { type: "p", text: "Požádej o krátké vysvětlení, kde se co nastavuje. Když budeš rozumět základům, dokážeš příště zadat lepší úpravu a poznáš, když AI něco zbytečně komplikuje." },
       { type: "h", text: "5. Připrav prezentaci" },
-      { type: "p", text: "Vyfoť hlavní obrazovku, nahraj krátké video a napiš tři věty, co aplikace umí. To je všechno, co potřebuješ pro publikování v katalogu." },
+      { type: "p", text: "Vyfoť hlavní obrazovku a napiš tři věty, co aplikace umí. Hlavní obrázek je pro publikování povinný; krátké video je doporučené, ale nepovinné." },
       { type: "note", text: "UI ChatGPT se mění. Postup „popiš problém → nech vygenerovat malou verzi → testuj → upravuj“ ale platí bez ohledu na konkrétní tlačítka." },
     ],
   },
@@ -180,14 +180,14 @@ export const GUIDES: readonly Guide[] = [
     readingMinutes: 6,
     updatedAt: "2026-12-07",
     intro:
-      "Publikování je jeden formulář. Projdeš základní informace, obrázky, video a údaje o sobě. Výtvor se nejdřív dostane do karantény a po ruční kontrole se objeví v katalogu.",
+      "Publikování je jeden formulář. Projdeš základní informace, hlavní obrázek a údaje o sobě. Video je volitelné. Výtvor se nejdřív dostane do karantény a po ruční kontrole se objeví v katalogu.",
     blocks: [
       { type: "h", text: "Připrav si pět věcí" },
       { type: "bullets", items: [
-        "Funkční veřejnou https:// adresu aplikace.",
+        "Funkční veřejnou https:// adresu, nebo jeden HTML soubor.",
         "Hlavní obrázek 16:9, ideálně 1600×900, do 2 MB.",
-        "Až tři screenshoty nebo jeden GIF.",
-        "YouTube video, kde aplikaci skutečně používáš.",
+        "Až tři screenshoty nebo jeden GIF — nepovinné.",
+        "YouTube video je doporučené, ne povinné.",
         "Popis, návod a seznam použitých AI nástrojů.",
       ] },
       { type: "h", text: "Vyplň formulář" },
@@ -195,8 +195,8 @@ export const GUIDES: readonly Guide[] = [
         "Otevři /pridat a vyber, jestli jde o aplikaci, nebo hru.",
         "Napiš název, krátký popis do 160 znaků a podrobný popis.",
         "Přidej návod k použití, kategorii a AI nástroje.",
-        "Nahraj obrázky a vlož odkaz na YouTube.",
-        "Vlož adresu aplikace a potvrď práva a pravidla.",
+        "Nahraj hlavní obrázek. Screenshoty a YouTube video jsou nepovinné.",
+        "Vlož adresu aplikace nebo HTML a potvrď práva a pravidla.",
         "Odešli ke kontrole. Uložit koncept můžeš kdykoli před odesláním.",
       ] },
       { type: "h", text: "Co se stane po odeslání" },
@@ -274,7 +274,7 @@ export const GUIDES: readonly Guide[] = [
     readingMinutes: 4,
     updatedAt: "2026-12-07",
     intro:
-      "Pro publikaci potřebuješ video, které ukazuje skutečnou funkčnost aplikace. Nemusí mít komentář ani tvoji tvář. Stačí plynulý záznam obrazovky.",
+      "Video je nepovinné, ale pomůže lidem pochopit, co aplikace umí. Nemusí mít komentář ani tvoji tvář. Stačí plynulý záznam obrazovky.",
     blocks: [
       { type: "h", text: "Windows (Xbox Game Bar)" },
       { type: "steps", items: [
