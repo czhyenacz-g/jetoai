@@ -15,6 +15,7 @@ import {
   recordPublication,
 } from "@/app/lib/publication-limits";
 import { clientIp, rateLimit } from "@/app/lib/rate-limit";
+import { consumeUsage, releaseUsage, UsageLimitError } from "@/app/lib/usage";
 import { getSubmissionGate } from "@/app/lib/submission-gate";
 import {
   parseTags,
@@ -277,10 +278,61 @@ export async function POST(request: Request) {
     );
   }
 
+  const dayPeriod = `day:${new Date().toISOString().slice(0, 10)}`;
+  const lifetimeLimit = PUBLISHING.launchFree ? 1_000_000 : PUBLISHING.freePublications;
+  let dailyReserved = false;
+  let lifetimeReserved = false;
+  const releaseReservations = async () => {
+    if (dailyReserved) await releaseUsage(userKey, dayPeriod);
+    if (lifetimeReserved) await releaseUsage(userKey, "lifetime");
+  };
+
+  try {
+    await consumeUsage(userKey, dayPeriod, PUBLISHING.dailyLimit);
+    dailyReserved = true;
+  } catch (error) {
+    if (error instanceof UsageLimitError) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Dnes už jsi jeden výtvor odeslal. Další můžeš přidat za 24 hodin — chráníme tím frontu moderace.",
+        },
+        { status: 429 }
+      );
+    }
+    return NextResponse.json(
+      { ok: false, error: "Kvótu teď nejde ověřit. Zkus to za chvíli." },
+      { status: 503 }
+    );
+  }
+
+  try {
+    await consumeUsage(userKey, "lifetime", lifetimeLimit);
+    lifetimeReserved = true;
+  } catch (error) {
+    await releaseReservations();
+    if (error instanceof UsageLimitError) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Vyčerpal jsi bezplatné publikace. Napiš nám na info@jetoai.cz a domluvíme další postup; platby zatím nejsou spuštěné.",
+        },
+        { status: 403 }
+      );
+    }
+    return NextResponse.json(
+      { ok: false, error: "Kvótu teď nejde ověřit. Zkus to za chvíli." },
+      { status: 503 }
+    );
+  }
+
   try {
     const pending = await countRecords("apps", "pending");
     const maxPending = Number(process.env.MAX_PENDING_SUBMISSIONS ?? 40);
     if (pending >= maxPending) {
+      await releaseReservations();
       return NextResponse.json(
         {
           ok: false,
@@ -291,12 +343,14 @@ export async function POST(request: Request) {
       );
     }
   } catch {
+    await releaseReservations();
     return NextResponse.json(
       { ok: false, error: "Frontu moderace teď nejde ověřit. Zkus to za chvíli." },
       { status: 503 }
     );
   }
 
+  let recordCreated = false;
   try {
     const record = await createRecord(
       "apps",
@@ -313,6 +367,7 @@ export async function POST(request: Request) {
       },
       { actingIdentity: user?.uuid }
     );
+    recordCreated = true;
 
     try {
       await uploadMedia(record.id, cover, "cover", { actingIdentity: user?.uuid });
@@ -412,6 +467,9 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
+    if (!recordCreated) {
+      await releaseReservations();
+    }
     console.error("Submission failed", error);
     const message =
       error instanceof UcaError
