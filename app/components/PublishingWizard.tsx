@@ -129,6 +129,8 @@ export function PublishingWizard({
   const [screenPreviews, setScreenPreviews] = useState<string[]>([]);
   const formRef = useRef<HTMLFormElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
+  const turnstileRef = useRef<HTMLDivElement>(null);
+  const turnstileWidgetRef = useRef<string | null>(null);
 
   useEffect(() => {
     try {
@@ -188,14 +190,45 @@ export function PublishingWizard({
   }, [step, status]);
 
   useEffect(() => {
-    if (!turnstileSiteKey) return;
-    if (document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]')) return;
+    if (!turnstileSiteKey || step !== 6) return;
+
+    const render = () => {
+      const turnstile = (
+        window as unknown as {
+          turnstile?: {
+            render: (element: HTMLElement, options: Record<string, unknown>) => string;
+          };
+        }
+      ).turnstile;
+      if (!turnstile || !turnstileRef.current || turnstileWidgetRef.current) return;
+      turnstileWidgetRef.current = turnstile.render(turnstileRef.current, {
+        sitekey: turnstileSiteKey,
+        theme: "dark",
+        language: "cs",
+      });
+    };
+
+    if ((window as unknown as { turnstile?: unknown }).turnstile) {
+      render();
+      return;
+    }
+
+    const existing = document.querySelector<HTMLScriptElement>(
+      'script[src*="challenges.cloudflare.com/turnstile"]'
+    );
+    if (existing) {
+      existing.addEventListener("load", render);
+      return () => existing.removeEventListener("load", render);
+    }
+
     const script = document.createElement("script");
-    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
     script.async = true;
     script.defer = true;
+    script.addEventListener("load", render);
     document.head.appendChild(script);
-  }, [turnstileSiteKey]);
+    return () => script.removeEventListener("load", render);
+  }, [turnstileSiteKey, step]);
 
   function set<K extends keyof WizardState>(key: K, value: WizardState[K]) {
     setState((current) => ({ ...current, [key]: value }));
@@ -508,7 +541,7 @@ export function PublishingWizard({
 
       {turnstileSiteKey && (
         <div className={step === 6 ? "mt-4 rounded-2xl border border-white/10 bg-bg/60 p-4" : "hidden"}>
-          <div className="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="dark" />
+          <div ref={turnstileRef} className="cf-turnstile" />
           <p className="mt-2 text-xs text-muted">Ochrana proti botům od Cloudflare.</p>
         </div>
       )}
