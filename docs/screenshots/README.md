@@ -59,3 +59,17 @@ prohlédnout, ale odeslání je vypnuté.
 
 Screenshoty jsou z produkce `jetoai.cz` s dočasným testovacím účtem; e-mail
 není v UI ani v `/api/auth/me` vystavený.
+
+## Publikační proces a prezentační média
+
+| Soubor | Obrazovka |
+|---|---|
+| `ux-wizard-step4-desktop.webp` | krok 4 – hlavní obrázek, volitelné video, screenshoty a GIF |
+| `ux-wizard-step6-desktop.webp` | krok 6 – skutečná katalogová karta s nahraným obrázkem |
+| `ux-wizard-step4-mobile.webp` | krok 4 na mobilu |
+| `ux-wizard-step6-mobile.webp` | krok 6 na mobilu |
+| `ux-edit-form-desktop.webp` | editace konceptu – stejná prezentační pole jako wizard |
+| `ux-edit-form-saved-desktop.webp` | editace po nahrání obalu a HTML |
+
+Screenshoty vznikly na produkci s dočasným testovacím účtem; po ověření byl
+účet i testovací záznamy odstraněny.
