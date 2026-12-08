@@ -175,7 +175,7 @@ export default async function EditMyAppPage({
           </div>
           <div>
             <label htmlFor="category" className="mb-1.5 block text-sm font-semibold">Kategorie</label>
-            <select id="category" name="category" defaultValue={text("category")} className="w-full rounded-xl border border-white/10 bg-bg px-3.5 py-2.5 text-sm text-ink">
+            <select id="category" name="category" data-required-control data-label="Kategorie" defaultValue={text("category")} className="w-full rounded-xl border border-white/10 bg-bg px-3.5 py-2.5 text-sm text-ink">
               <option value="">Nevybráno</option>
               {CATEGORIES.map((category) => <option key={category.slug} value={category.slug}>{category.name}</option>)}
             </select>

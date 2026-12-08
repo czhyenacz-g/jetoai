@@ -808,7 +808,7 @@ export function PublishingWizard({
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="wizard-category" className="mb-1.5 block text-sm font-semibold">Kategorie *</label>
-              <select id="wizard-category" value={state.category} onChange={(event) => set("category", event.target.value as WizardState["category"])} className={inputClass()}>
+              <select id="wizard-category" data-required-control data-label="Kategorie" value={state.category} onChange={(event) => set("category", event.target.value as WizardState["category"])} className={inputClass()}>
                 <option value="">Vyber kategorii</option>
                 {CATEGORIES.map((item) => <option key={item.slug} value={item.slug}>{item.name}</option>)}
               </select>

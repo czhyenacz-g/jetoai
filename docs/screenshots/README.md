@@ -76,3 +76,4 @@ Screenshoty vznikly na produkci s dočasným testovacím účtem; po ověření 
 | `ux-submitted-banner.webp` | potvrzení „Odesláno ke schválení“ s časem a přetrvávajícím stavem |
 | `ux-comic-arrow-wizard.webp` | komiksová neonová šipka u neúplného pole ve wizardu |
 | `ux-comic-arrow-edit.webp` | šipka u neúplného pole v editaci konceptu |
+| `ux-comic-arrow-select.webp` | šipka u nevyplněného selectboxu „Kategorie“ |

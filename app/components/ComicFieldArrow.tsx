@@ -14,11 +14,13 @@ type ArrowPosition = {
   rotation: number;
   label: string;
   remaining: number;
+  tag: string;
+  control: boolean;
 };
 
 /**
- * Velká komiksová neonová šipka ukazuje na první povinné textové pole,
- * které ještě nemá potřebný počet znaků. Po doplnění se posune na další.
+ * Velká komiksová neonová šipka ukazuje na první povinné textové pole
+ * nebo select, které ještě nemá potřebnou hodnotu. Po doplnění se posune dál.
  * Je čistě vizuální; validační pravidla zůstávají na formuláři a serveru.
  */
 export function ComicFieldArrow({
@@ -43,14 +45,15 @@ export function ComicFieldArrow({
         }
 
         const fields = Array.from(
-          scope.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
-            "[data-required-text][data-min-length]"
+          scope.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(
+            "[data-required-text][data-min-length], [data-required-control]"
           )
         );
         const target = fields.find((field) => {
           if (field.disabled || field.offsetParent === null) return false;
           const style = window.getComputedStyle(field);
           if (style.display === "none" || style.visibility === "hidden") return false;
+          if (field.hasAttribute("data-required-control")) return field.value.trim().length === 0;
           const min = Number(field.dataset.minLength ?? 0);
           return field.value.trim().length < min;
         });
@@ -63,8 +66,10 @@ export function ComicFieldArrow({
         target.setAttribute("data-comic-target", "true");
 
         const rect = target.getBoundingClientRect();
+        const isControl = target.hasAttribute("data-required-control");
         const min = Number(target.dataset.minLength ?? 0);
         const label = target.dataset.label ?? "povinné pole";
+        const remaining = isControl ? 0 : Math.max(0, min - target.value.trim().length);
         const width = 154;
         const height = 112;
         const left = Math.min(
@@ -92,7 +97,9 @@ export function ComicFieldArrow({
           top,
           rotation,
           label,
-          remaining: Math.max(0, min - target.value.trim().length),
+          remaining,
+          tag: isControl ? `VYBER · ${label.toUpperCase()}` : `DOPLŇ · ${countLabel(remaining)}`,
+          control: isControl,
         });
       });
     };
@@ -119,7 +126,9 @@ export function ComicFieldArrow({
     <>
       <span className="sr-only" aria-live="polite">
         {position
-          ? `Doplň ještě ${countLabel(position.remaining)} do pole ${position.label}.`
+          ? position.control
+            ? `Vyber hodnotu v poli ${position.label}.`
+            : `Doplň ještě ${countLabel(position.remaining)} do pole ${position.label}.`
           : ""}
       </span>
       {position && (
@@ -129,7 +138,7 @@ export function ComicFieldArrow({
           style={{ left: position.left, top: position.top }}
         >
           <div style={{ transform: `rotate(${position.rotation}deg)` }}>
-            <div className="comic-arrow-tag">DOPLŇ · {countLabel(position.remaining)}</div>
+            <div className="comic-arrow-tag">{position.tag}</div>
             <div className="comic-arrow-bob">
               <svg width="154" height="112" viewBox="0 0 154 112" fill="none">
                 <defs>
