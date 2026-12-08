@@ -36,6 +36,16 @@ mimo repo v `~/.config/jetoai/google-oauth-client.json` (600).
    - lokálně: `http://localhost:3000/api/auth/google/callback` (jen pro vývoj)
 6. Ulož `Client ID` a `Client secret`. Secret se zobrazí jen jednou.
 
+## Branding URL pro Google Console
+
+- Application home page: `https://jetoai.cz`
+- Privacy policy: `https://jetoai.cz/zasady-ochrany-osobnich-udaju`
+- Terms of service: `https://jetoai.cz/podminky-pouziti`
+- Authorized domain: `jetoai.cz`
+- Redirect URI: `https://jetoai.cz/api/auth/google/callback`
+
+Obě právní stránky jsou veřejné bez přihlášení a odkazované z patičky.
+
 ## 3. Proměnné prostředí
 
 Do `.env.local` a Vercelu (production/preview/development):
