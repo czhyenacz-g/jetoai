@@ -53,7 +53,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
         <Logo />
 
-        <nav className="ml-2 hidden items-center gap-0.5 lg:flex" aria-label="Hlavní navigace">
+        <nav className="ml-2 hidden items-center gap-0.5 xl:flex" aria-label="Hlavní navigace">
           {NAV_LINKS.map((link) => {
             const active = pathname.startsWith(link.href);
             return (
@@ -86,10 +86,10 @@ export function SiteHeader() {
             </svg>
           </Link>
           <AuthNav />
-          <div className="hidden md:block">
+          <div className="hidden md:block lg:hidden xl:block">
             <ThemeSwitcher />
           </div>
-          <Link href="/pridat" className="btn-primary hidden whitespace-nowrap !px-4 !py-2 text-sm sm:inline-flex">
+          <Link href="/pridat" className="btn-primary !hidden whitespace-nowrap !px-4 !py-2 text-sm sm:!inline-flex">
             <span aria-hidden="true">＋</span> Přidat výtvor
           </Link>
           <button
@@ -97,7 +97,7 @@ export function SiteHeader() {
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
             aria-controls="mobile-menu"
-            className="grid h-10 w-10 place-items-center rounded-lg border border-white/10 text-ink lg:hidden"
+            className="grid h-10 w-10 place-items-center rounded-lg border border-white/10 text-ink xl:hidden"
           >
             <span className="sr-only">{open ? "Zavřít menu" : "Otevřít menu"}</span>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -114,7 +114,7 @@ export function SiteHeader() {
       <div
         id="mobile-menu"
         hidden={!open}
-        className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto border-t border-white/10 bg-bg px-4 pb-10 pt-4 lg:hidden"
+        className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto border-t border-white/10 bg-bg px-4 pb-10 pt-4 xl:hidden"
       >
         <nav className="flex flex-col gap-1" aria-label="Mobilní navigace">
           {NAV_LINKS.map((link) => (
