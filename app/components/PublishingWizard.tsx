@@ -371,10 +371,10 @@ export function PublishingWizard({
     if (gif) body.set("gif", gif);
     if (state.appMode === "html" && htmlFile) body.set("htmlFile", htmlFile);
 
-    const turnstileResponse = formRef.current
-      ? new FormData(formRef.current).get("cf-turnstile-response")
-      : null;
-    if (typeof turnstileResponse === "string") {
+    const turnstileResponse = document.querySelector<HTMLInputElement>(
+      '[name="cf-turnstile-response"]'
+    )?.value;
+    if (turnstileResponse) {
       body.set("cf-turnstile-response", turnstileResponse);
     }
 
@@ -503,6 +503,13 @@ export function PublishingWizard({
       {!gateOpen && (
         <div className="mt-4 rounded-2xl border border-amber-300/50 bg-amber-400/10 p-4 text-sm text-amber-100">
           {gateReason ?? "Publikování je dočasně pozastavené."} Průvodce si můžeš projít, ale odeslání bude až po dokončení zabezpečení.
+        </div>
+      )}
+
+      {turnstileSiteKey && (
+        <div className={step === 6 ? "mt-4 rounded-2xl border border-white/10 bg-bg/60 p-4" : "hidden"}>
+          <div className="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="dark" />
+          <p className="mt-2 text-xs text-muted">Ochrana proti botům od Cloudflare.</p>
         </div>
       )}
 
@@ -867,12 +874,6 @@ export function PublishingWizard({
           </div>
 
           <form ref={formRef} onSubmit={submit} className="mt-6">
-            {turnstileSiteKey && (
-              <div className="mb-4 rounded-2xl border border-white/10 bg-bg/60 p-4">
-                <div className="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="dark" />
-                <p className="mt-2 text-xs text-muted">Ochrana proti botům od Cloudflare.</p>
-              </div>
-            )}
             {!gateOpen && (
               <p className="mb-3 rounded-2xl border border-amber-300/40 bg-amber-400/10 px-4 py-3 text-xs text-amber-100">
                 {gateReason ?? "Publikování je dočasně zavřené."}
