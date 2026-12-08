@@ -310,3 +310,47 @@ body {
     transform: none;
   }
 }
+
+/* Velká komiksová neonová šipka u neúplného povinného pole. */
+.comic-field-arrow {
+  position: fixed;
+  z-index: 60;
+  width: 154px;
+  pointer-events: none;
+  transition: left 180ms ease, top 180ms ease;
+  filter: drop-shadow(0 0 10px rgb(var(--accent-rgb) / 0.8));
+}
+.comic-arrow-bob {
+  animation: comic-arrow-bob 1.15s ease-in-out infinite;
+  transform-origin: 50% 50%;
+}
+.comic-arrow-tag {
+  margin: 0 auto 2px;
+  width: max-content;
+  transform: rotate(-4deg);
+  border: 2px solid #08050f;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #ff4dff, #b15cff, #22d3ee);
+  box-shadow: 0 0 12px rgb(var(--accent-rgb) / 0.75);
+  color: #08050f;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  padding: 5px 8px 4px;
+  text-transform: uppercase;
+}
+@keyframes comic-arrow-bob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(9px) rotate(2deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .comic-arrow-bob { animation: none; }
+}
+[data-comic-target="true"] {
+  border-color: #ff4dff !important;
+  outline: 2px solid rgb(255 77 255 / 0.9);
+  outline-offset: 2px;
+  box-shadow: 0 0 18px rgb(255 77 255 / 0.4), 0 0 34px rgb(34 211 238 / 0.2);
+}

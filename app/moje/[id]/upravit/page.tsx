@@ -8,6 +8,7 @@ import { getRecord, signedMediaUrl, UcaError } from "@/app/lib/uca";
 import { HtmlPlayFields } from "@/app/components/HtmlPlayFields";
 import { EditPresentationFields } from "@/app/components/EditPresentationFields";
 import { EditSubmitButtons } from "@/app/components/EditSubmitButtons";
+import { ComicFieldArrow } from "@/app/components/ComicFieldArrow";
 import { updateMyApp } from "../../actions";
 
 export const metadata: Metadata = {
@@ -162,8 +163,9 @@ export default async function EditMyAppPage({
         </div>
       )}
 
-      <form action={updateMyApp} className="mt-6 space-y-4 rounded-3xl border border-white/10 bg-surface/60 p-5 sm:p-7">
+      <form action={updateMyApp} data-comic-form className="mt-6 space-y-4 rounded-3xl border border-white/10 bg-surface/60 p-5 sm:p-7">
         <input type="hidden" name="id" value={record.id} />
+        <ComicFieldArrow />
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="kind" className="mb-1.5 block text-sm font-semibold">Typ</label>
@@ -194,19 +196,19 @@ export default async function EditMyAppPage({
 
         <div>
           <label htmlFor="name" className="mb-1.5 block text-sm font-semibold">Název *</label>
-          <input id="name" name="name" defaultValue={text("name")} required maxLength={80} className="w-full rounded-xl border border-white/10 bg-bg px-3.5 py-2.5 text-sm text-ink" />
+          <input id="name" name="name" defaultValue={text("name")} required maxLength={80} data-required-text data-min-length="3" data-label="Název" className="w-full rounded-xl border border-white/10 bg-bg px-3.5 py-2.5 text-sm text-ink" />
         </div>
         <div>
           <label htmlFor="tagline" className="mb-1.5 block text-sm font-semibold">Krátký popis</label>
-          <textarea id="tagline" name="tagline" defaultValue={text("tagline")} maxLength={160} rows={2} className="w-full rounded-xl border border-white/10 bg-bg px-3.5 py-2.5 text-sm text-ink" />
+          <textarea id="tagline" name="tagline" defaultValue={text("tagline")} maxLength={160} data-required-text data-min-length="20" data-label="Krátký popis" rows={2} className="w-full rounded-xl border border-white/10 bg-bg px-3.5 py-2.5 text-sm text-ink" />
         </div>
         <div>
           <label htmlFor="description" className="mb-1.5 block text-sm font-semibold">Podrobný popis</label>
-          <textarea id="description" name="description" defaultValue={text("description")} maxLength={4000} rows={6} className="w-full rounded-xl border border-white/10 bg-bg px-3.5 py-2.5 text-sm text-ink" />
+          <textarea id="description" name="description" defaultValue={text("description")} maxLength={4000} data-required-text data-min-length="80" data-label="Podrobný popis" rows={6} className="w-full rounded-xl border border-white/10 bg-bg px-3.5 py-2.5 text-sm text-ink" />
         </div>
         <div>
           <label htmlFor="howTo" className="mb-1.5 block text-sm font-semibold">Návod k použití</label>
-          <textarea id="howTo" name="howTo" defaultValue={text("howTo")} maxLength={2000} rows={5} className="w-full rounded-xl border border-white/10 bg-bg px-3.5 py-2.5 text-sm text-ink" />
+          <textarea id="howTo" name="howTo" defaultValue={text("howTo")} maxLength={2000} data-required-text data-min-length="30" data-label="Návod k použití" rows={5} className="w-full rounded-xl border border-white/10 bg-bg px-3.5 py-2.5 text-sm text-ink" />
         </div>
 
         <fieldset>

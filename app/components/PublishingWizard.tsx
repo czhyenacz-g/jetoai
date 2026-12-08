@@ -16,6 +16,7 @@ import { parseYouTubeUrl } from "@/app/lib/youtube";
 import { CopyText } from "./CopyText";
 import { PresentationFields } from "./PresentationFields";
 import { AppCard } from "./AppCard";
+import { ComicFieldArrow } from "./ComicFieldArrow";
 
 type WizardKind = "app" | "game";
 type AppMode = "external" | "html";
@@ -564,7 +565,8 @@ export function PublishingWizard({
   }
 
   return (
-    <div ref={topRef} className="scroll-mt-24">
+    <div ref={topRef} data-comic-form className="scroll-mt-24">
+      <ComicFieldArrow refreshKey={step} />
       <div className="rounded-3xl border border-white/10 bg-surface/60 p-4 sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <div>
@@ -653,7 +655,7 @@ export function PublishingWizard({
             <label htmlFor="wizard-name" className="mb-1.5 flex items-baseline justify-between text-sm font-semibold">
               <span>Název *</span><span className="text-[11px] tabular-nums text-muted">{state.name.length}/80</span>
             </label>
-            <input id="wizard-name" value={state.name} onChange={(event) => set("name", event.target.value)} maxLength={80} placeholder="Např. Pavouk turnaje" className={inputClass()} />
+            <input id="wizard-name" value={state.name} onChange={(event) => set("name", event.target.value)} maxLength={80} data-required-text data-min-length="3" data-label="Název" placeholder="Např. Pavouk turnaje" className={inputClass()} />
             {errors.name && <p className="mt-1.5 text-xs font-semibold text-rose-300">{errors.name}</p>}
           </div>
 
@@ -661,7 +663,7 @@ export function PublishingWizard({
             <label htmlFor="wizard-tagline" className="mb-1.5 flex items-baseline justify-between text-sm font-semibold">
               <span>Jedna věta, která to prodá *</span><span className="text-[11px] tabular-nums text-muted">{state.tagline.length}/160</span>
             </label>
-            <textarea id="wizard-tagline" value={state.tagline} onChange={(event) => set("tagline", event.target.value)} maxLength={160} rows={2} placeholder="Vygeneruj pavouka pro 2–32 hráčů a klikáním posouvej vítěze." className={inputClass()} />
+            <textarea id="wizard-tagline" value={state.tagline} onChange={(event) => set("tagline", event.target.value)} maxLength={160} data-required-text data-min-length="20" data-label="Krátký popis" rows={2} placeholder="Vygeneruj pavouka pro 2–32 hráčů a klikáním posouvej vítěze." className={inputClass()} />
             {errors.tagline && <p className="mt-1.5 text-xs font-semibold text-rose-300">{errors.tagline}</p>}
           </div>
           <p className="mt-5 text-xs leading-relaxed text-muted">
@@ -837,13 +839,13 @@ export function PublishingWizard({
 
           <div className="mt-4">
             <label htmlFor="wizard-description" className="mb-1.5 block text-sm font-semibold">Podrobný popis *</label>
-            <textarea id="wizard-description" value={state.description} onChange={(event) => set("description", event.target.value)} maxLength={4000} rows={5} placeholder="Co aplikace umí, pro koho je a co všechno zvládne…" className={inputClass()} />
+            <textarea id="wizard-description" value={state.description} onChange={(event) => set("description", event.target.value)} maxLength={4000} data-required-text data-min-length="80" data-label="Podrobný popis" rows={5} placeholder="Co aplikace umí, pro koho je a co všechno zvládne…" className={inputClass()} />
             {errors.description && <p className="mt-1 text-xs font-semibold text-rose-300">{errors.description}</p>}
           </div>
 
           <div className="mt-4">
             <label htmlFor="wizard-howto" className="mb-1.5 block text-sm font-semibold">Návod k použití *</label>
-            <textarea id="wizard-howto" value={state.howTo} onChange={(event) => set("howTo", event.target.value)} maxLength={2000} rows={4} placeholder={"Zadej jména hráčů.\nKlikni na Sestavit pavouka.\nKlikáním označ vítěze."} className={inputClass()} />
+            <textarea id="wizard-howto" value={state.howTo} onChange={(event) => set("howTo", event.target.value)} maxLength={2000} data-required-text data-min-length="30" data-label="Návod k použití" rows={4} placeholder={"Zadej jména hráčů.\nKlikni na Sestavit pavouka.\nKlikáním označ vítěze."} className={inputClass()} />
             <p className="mt-1 text-xs text-muted">Jeden krok na řádek. Stačí 3–6 kroků.</p>
             {errors.howTo && <p className="mt-1 text-xs font-semibold text-rose-300">{errors.howTo}</p>}
           </div>
