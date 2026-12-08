@@ -34,7 +34,7 @@ zůstávají stejné.
 - Denní limit publikací: 1 na tvůrce (vynucený evidencí).
 - Rate limit serveru: 3 příspěvky / hodina / IP, 5 poptávek / hodina / IP.
 - Globální strop fronty: 40 pending příspěvků, 30 pending poptávek.
-- Veřejné nahrávání je zavřené, dokud nejsou nastavené Turnstile klíče.
+- Veřejné nahrávání je aktivní. Vyžaduje přihlášení a platný Turnstile token.
 
 ### Bezpečnostní gate
 

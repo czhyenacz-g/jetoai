@@ -2,7 +2,7 @@
 
 Stav 7. 12. 2026: **HTML sandbox je technicky aktivní** na
 `https://sandbox.jetoai.cz`. Veřejné nahrávání HTML v průvodci je ale
-zavřené, dokud nejsou zapnuté Google OAuth a Turnstile. `apps` kolekce
+aktivní; vyžaduje Google OAuth a Turnstile. `apps` kolekce
 zůstává u médií private do schválení.
 
 ## Architektura

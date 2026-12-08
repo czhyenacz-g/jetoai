@@ -14,8 +14,8 @@
 | UCA velikost | per request | 10 MB request, 8 MB obrázek, max. 2560 px |
 | Next.js soubory | per request | celkem 4 MB |
 
-Veřejné nahrávání je navíc zavřené, dokud nejsou Turnstile klíče. Tím je
-splněn požadavek „žádné nekontrolované anonymní nahrávání“.
+Veřejné nahrávání je aktivní, ale vyžaduje přihlášení a platný Turnstile
+token. Anonymní upload zůstává zakázaný.
 
 ## Co in-memory limiter neumí
 
@@ -65,6 +65,6 @@ dostatečná. Globální WAF/Redis má smysl až při větším provozu.
 
 ## Co ještě zvážit
 
-- Cloudflare Turnstile je priorita č. 1; bez něj je nahrávání zavřené.
+- Cloudflare Turnstile je aktivní; sledovat míru průchodu a případné chyby widgetu.
 - Po otevření sledovat počet pending a dobu moderace.
 - Při prvním spamu zvážit Upstash nebo Cloudflare WAF.

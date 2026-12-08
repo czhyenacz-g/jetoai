@@ -205,6 +205,9 @@ export function PublishingWizard({
         sitekey: turnstileSiteKey,
         theme: "dark",
         language: "cs",
+        "error-callback": (code: string) => {
+          console.error("Turnstile error", code);
+        },
       });
     };
 

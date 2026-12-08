@@ -1,8 +1,8 @@
 # Účty, UCA identity a bezpečné publikování
 
-Stav 7. 12. 2026: implementováno, ale bez credentials **vypnuté**.
-`NEXT_PUBLIC_ACCOUNTS_ENABLED` je `false`, dokud majitel nedodá Google
-OAuth a Turnstile klíče. Veřejné nahrávání je do té doby zavřené.
+Stav 8. 12. 2026: Google OAuth i Turnstile jsou nakonfigurované
+v produkci a veřejné nahrávání je aktivní. Vyžaduje přihlášení a platný
+Turnstile token.
 
 ## Architektura
 
@@ -76,4 +76,4 @@ JeToAI server
 - Publikační kvóta je vynucená v JeToAI serveru, ne v UCA.
 - Veřejný profil se bere z dat schválených výtvorů; samostatná UCA profilová
   stránka v JeToAI zatím není.
-- HTML upload je technicky aktivní v sandboxu, ale veřejně se otevře až s OAuth + Turnstile.
+- HTML upload je aktivní v sandboxu, chráněný OAuth + Turnstile.

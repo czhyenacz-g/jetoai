@@ -57,10 +57,9 @@ Starý širší token `jetoai-web` byl 7. 12. 2026 revokován.
 
 ### Veřejné nahrávání
 
-Veřejné nahrávání je **zavřené**, dokud nejsou nastavené Turnstile klíče a
-účty. `app/lib/submission-gate.ts` vyžaduje UCA + oba Turnstile klíče +
-`isAuthConfigured()` v produkci. V produkci `SUBMISSIONS_OPEN=true` bez
-Turnstile nebo auth nic neotevře; v developmentu umožní
+Veřejné nahrávání je **aktivní**. `app/lib/submission-gate.ts` vyžaduje
+UCA + oba Turnstile klíče + `isAuthConfigured()`. Bez Turnstile nebo auth
+se v produkci neotevře; v developmentu lze testovat.
 testování. Formulář jde i při zavřeném nahrávání použít pro koncept.
 
 ### Notifikace
@@ -153,7 +152,7 @@ registrovatelná doména by byl nákup). Detail: [HTML_HOSTING.md](HTML_HOSTING.
   `php8.4 artisan sandbox:sync-html jetoai --target=/srv/jetoai-sandbox`.
 - HTML soubor je private médium role `html-app`; nasadí se až po schválení.
 - `NEXT_PUBLIC_HTML_HOSTING_ENABLED=true` je nastaveno.
-- Veřejné nahrávání ale zůstává zavřené, dokud nejsou OAuth + Turnstile.
+- Veřejné nahrávání je aktivní s OAuth + Turnstile.
 
 Ověření:
 

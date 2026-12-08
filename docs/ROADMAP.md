@@ -33,7 +33,7 @@
 | Funkce | Blokuje | Akceptační kritérium |
 |---|---|---|
 | Účty tvůrců (Google) | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET` | přihlášení, profil, vlastní výtvory, odhlášení |
-| Turnstile | Cloudflare klíče | bez tokenu server odmítne; veřejné nahrávání se otevře až s klíči |
+| Turnstile | hotovo | klíče v produkci; server odmítá chybějící/neplatný token |
 | Google Search Console | ověřovací token | property ověřená, sitemap odeslaná |
 
 

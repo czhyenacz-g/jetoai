@@ -69,9 +69,8 @@ V `next.config.ts`:
 - Honeypot pole `website`.
 - In-memory rate limit: 3 příspěvky za hodinu, 5 poptávek za hodinu na IP.
   Není globální (serverless), ale doplňuje UCA throttle.
-- **Veřejné nahrávání je zavřené, dokud nejsou Turnstile klíče.** Gate
-  vyžaduje UCA + oba Turnstile klíče; v produkci `SUBMISSIONS_OPEN=true`
-  bez Turnstile nic neotevře.
+- **Veřejné nahrávání je aktivní.** Gate vyžaduje UCA + oba Turnstile
+  klíče + přihlášení; bez Turnstile nebo auth se neotevře.
 - Po nastavení klíčů je ověření povinné (fail closed) a widget je na klientu.
 - Denní limit 1 publikace na tvůrce je vynucený evidencí `publication_ledger`.
 - Globální strop fronty: 40 pending příspěvků a 30 pending poptávek; chrání
@@ -110,13 +109,13 @@ větším provozem doporučujeme Cloudflare rate limiting.
 - Identita vždy ze serverové session, nikdy z `formData`.
 - UCA `users:act` + `X-UCA-Identity`; bez scope 403, cizí data 404.
 - Uživatel nemůže schválit, zamítnout ani spravovat média přímo.
-- Účty jsou vypnuté, dokud nejsou Google credentials, `SESSION_SECRET`
-  a Turnstile. Viz [ACCOUNTS_AND_UCA.md](ACCOUNTS_AND_UCA.md).
+- Účty a Turnstile jsou v produkci nakonfigurované. Viz
+  [ACCOUNTS_AND_UCA.md](ACCOUNTS_AND_UCA.md).
 
 ## Hosting uživatelského HTML
 
 HTML sandbox je technicky aktivní na `https://sandbox.jetoai.cz`; veřejné
-nahrávání je ale zavřené, dokud nejsou Google OAuth a Turnstile.
+nahrávání je aktivní a chráněné Google OAuth + Turnstile.
 
 - Samostatná subdoména, nginx bez PHP, samostatný Unix uživatel,
   read-only soubory, žádný document root UCA.
@@ -133,6 +132,6 @@ nahrávání je ale zavřené, dokud nejsou Google OAuth a Turnstile.
 - Rate limit je per instance, ne globální.
 - UCA má record-level ACL; uživatelský kontext je stále nutné správně
   předávat v serverových voláních.
-- Bez Turnstile klíčů je veřejné nahrávání zavřené; poptávky chrání honeypot, per-IP limit a strop fronty.
+- Turnstile chrání nahrávání i poptávky; doplňuje honeypot, per-IP limit a strop fronty.
 - Média v `apps` jsou private do schválení; jiné projekty mají vlastní
   nastavení viditelnosti.

@@ -76,7 +76,7 @@ npm run seo:audit https://jetoai.cz
 
 ## Stav
 
-Redakční katalog, spouštění aplikací, publikování do karantény a obchodní
-poptávky jsou hotové. Účty tvůrců, veřejné nahrávání HTML a platby jsou
-připravené nebo záměrně vypnuté do dodání chybějících credentials a
-bezpečnostní infrastruktury. Podrobnosti v [docs/ROADMAP.md](docs/ROADMAP.md).
+Redakční katalog, Google OAuth, Turnstile, veřejné nahrávání HTML do
+izolovaného sandboxu, UCA identity/ACL, moderace, notifikace a obchodní
+poptávky jsou aktivní. Platby a tržiště jsou záměrně vypnuté do budoucí
+etapy. Podrobnosti v [docs/ROADMAP.md](docs/ROADMAP.md).

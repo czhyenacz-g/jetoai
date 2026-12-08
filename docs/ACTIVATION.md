@@ -1,9 +1,10 @@
 # Aktivace prvního externího tvůrce
 
-Google OAuth je **nakonfigurovaný v produkci** (Client ID, Client Secret a
-SESSION_SECRET jsou ve Vercelu). Veřejné publikování drží zavřené už jen
-chybějící Cloudflare Turnstile credentials. Agent k Cloudflare nemá přístup:
-na stroji není Cloudflare API token ani přihlášený prohlížeč.
+Google OAuth i Cloudflare Turnstile jsou **nakonfigurované v produkci**
+(Client ID, Client Secret, SESSION_SECRET, Site Key a Secret Key jsou ve
+Vercelu). Veřejné publikování je aktivní. Automatizovaný headless test
+nemůže vyřešit Cloudflare managed challenge; finální pozitivní test proveď
+v běžném prohlížeči.
 
 ## 1. Google OAuth — hotovo
 
@@ -19,34 +20,14 @@ Branding stránky pro Google:
 - Podmínky používání:
   `https://jetoai.cz/podminky-pouziti`
 
-## 2. Cloudflare Turnstile
+## 2. Cloudflare Turnstile — hotovo
 
-**Proč to nejde automaticky:** není dostupný Cloudflare účet/API token ani
-přihlášená session.
-
-**Odkaz:** https://dash.cloudflare.com/?to=/:account/turnstile
-
-**Postup:**
-
-1. Add widget, název `JeToAI.cz`.
-2. Hostnames `jetoai.cz`, `www.jetoai.cz`.
-3. Mode Managed.
-4. Zkopíruj Site Key a Secret Key.
-
-**Potřebná data:** `NEXT_PUBLIC_TURNSTILE_SITE_KEY`,
-`TURNSTILE_SECRET_KEY`.
-
-**Bezpečná konfigurace:** spusť z kořene repa:
-
-```bash
-TURNSTILE_SITE_KEY=... TURNSTILE_SECRET_KEY=... ./scripts/activate-production.sh
-```
-
-Skript nastaví sensitive Vercel env, případně doplní Google/SESSION a nasadí
-produkci. Hodnoty nevypisuje.
-
-**Co udělám potom automaticky:** negativní test bez tokenu (400), pozitivní
-test s tokenem, otevření veřejného nahrávání a E2E test s HTML hrou.
+- Widget je vytvořený, oba klíče jsou ve Vercelu Production.
+- Server odmítá chybějící i neplatný token (400).
+- Testovací klíče prošly celým E2E tokem; produkční widget v headless
+  prohlížeči challenge nevyřeší, což je očekávané.
+- Finální pozitivní test: otevři `/pridat` v běžném prohlížeči, přihlas se,
+  projdi průvodce a zkontroluj, že se Turnstile widget zobrazí a odešle.
 
 ## 3. Search Console a Seznam
 
