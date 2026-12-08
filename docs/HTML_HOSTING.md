@@ -97,3 +97,17 @@ Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   kontejner. Pro tuto etapu je konfigurace dostatečná a testovaná.
 - Doporučená retence: při budoucím větším objemu kontrolovat disk a staré
   verze; sync aktuálně drží jen aktuální schválenou verzi.
+
+## Úprava existujícího výtvoru
+
+V `/moje/{id}/upravit` je vždy viditelná volba **„Jak se má výtvor spustit?“**:
+
+- **Vlastní HTML hra** — nahrání jednoho `.html` souboru (max. 1 MB, UTF-8,
+  bez externích závislostí a síťových požadavků). U existující HTML hry je
+  soubor nepovinný a bez výběru zůstane předchozí verze.
+- **Externí adresa** — veřejná `https://` URL.
+
+U již schváleného výtvoru se před nahráním nového HTML nejdřív změní stav na
+`pending`. Tím se zabrání tomu, aby UCA automaticky publikovala novou verzi
+ještě před moderací. Nový soubor zůstává private a do sandboxu se dostane až
+po schválení.

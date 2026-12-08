@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/app/lib/auth";
 import { inspectHtmlFile } from "@/app/lib/html-upload";
+import { isSafePublicUrl } from "@/app/lib/submission";
 import {
   checkPublicationLimit,
   getPublicationUsage,
@@ -105,27 +106,57 @@ export async function updateMyApp(form: FormData): Promise<void> {
 
   let data: Record<string, unknown> = appData(form, record.data);
   const userKey = publicationUserKeyFromIdentity(user.uuid);
+  const playMode = form.get("playMode") === "html" ? "html" : "external";
+  const htmlEnabled = process.env.NEXT_PUBLIC_HTML_HOSTING_ENABLED === "true";
   const htmlFile = form.get("htmlFile");
+  const currentHtmlMedia =
+    typeof record.data.htmlMediaUuid === "string" && record.data.htmlMediaUuid.length > 0;
 
-  if (htmlFile instanceof File && htmlFile.size > 0) {
-    const inspected = await inspectHtmlFile(htmlFile);
-    if (!inspected.ok) {
-      redirect(`/moje/${id}/upravit?chyba=html`);
+  if (playMode === "html") {
+    if (!htmlEnabled) {
+      redirect(`/moje/${id}/upravit?chyba=html-vypnuto`);
     }
-    try {
-      const media = await uploadMedia(id, htmlFile, "html-app", {
-        actingIdentity: user.uuid,
-      });
-      data = {
-        ...data,
-        playKind: "html",
-        htmlMediaUuid: media.uuid,
-        htmlUpload: true,
-      };
-    } catch (error) {
-      logError("updateMyApp:html", error);
-      redirect(`/moje/${id}/upravit?chyba=uloziste`);
+
+    data = { ...data, playKind: "html", appUrl: "" };
+
+    if (htmlFile instanceof File && htmlFile.size > 0) {
+      const inspected = await inspectHtmlFile(htmlFile);
+      if (!inspected.ok) {
+        redirect(`/moje/${id}/upravit?chyba=html`);
+      }
+      try {
+        // U schváleného výtvoru nesmíme nahrát nový HTML dřív, než ho
+        // vrátíme do pending. Jinak by UCA upload automaticky publikoval
+        // médium ještě před moderací nové verze.
+        if (record.status === "approved") {
+          await updateRecord("apps", id, { status: "pending" }, { actingIdentity: user.uuid });
+        }
+        const media = await uploadMedia(id, htmlFile, "html-app", {
+          actingIdentity: user.uuid,
+        });
+        data = {
+          ...data,
+          htmlMediaUuid: media.uuid,
+          htmlUpload: true,
+        };
+      } catch (error) {
+        logError("updateMyApp:html", error);
+        redirect(`/moje/${id}/upravit?chyba=uloziste`);
+      }
+    } else if (currentHtmlMedia) {
+      data = { ...data, htmlUpload: true };
+    } else if (submit) {
+      redirect(`/moje/${id}/upravit?chyba=html-chybi`);
     }
+  } else {
+    const appUrl = typeof data.appUrl === "string" ? data.appUrl : "";
+    if (submit && !isSafePublicUrl(appUrl)) {
+      redirect(`/moje/${id}/upravit?chyba=url`);
+    }
+    data = {
+      ...data,
+      playKind: "external",
+    };
   }
 
   if (submit) {

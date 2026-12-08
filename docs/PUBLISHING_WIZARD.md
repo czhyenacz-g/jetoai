@@ -30,6 +30,8 @@ moderace zůstávají beze změny.
   závislostí a síťových požadavků. Uloží se jako private médium a do
   sandboxu se nasadí až po schválení. Mimořádně zůstává zavřená, dokud
   nejsou OAuth + Turnstile credentials.
+- U existujícího výtvoru lze HTML nahrát i v `/moje/{id}/upravit`; volba
+  „Jak se má výtvor spustit?“ je vždy nahoře ve formuláři.
 - Turnstile widget je na posledním kroku, pokud je nakonfigurovaný.
 - Analytika posílá jen anonymizované `publish_wizard_step` s číslem kroku;
   nikdy obsah polí ani soubory.

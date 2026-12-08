@@ -26,6 +26,15 @@ export default async function NewDraftPage() {
         konceptu.
       </p>
 
+      <div className="mt-5 rounded-2xl border border-accent/30 bg-accent/10 px-4 py-3 text-sm leading-relaxed text-muted">
+        <strong className="text-ink">Nahráváš hotovou HTML hru?</strong>{" "}
+        Po uložení konceptu otevři jeho úpravy a v části „Jak se má výtvor
+        spustit?“ vyber „Vlastní HTML hra“. Soubor můžeš nahrát i rovnou v{" "}
+        <Link href="/pridat" className="text-accent underline underline-offset-4">
+          publikačním průvodci
+        </Link>.
+      </div>
+
       <form action={createDraft} className="mt-6 space-y-4 rounded-3xl border border-white/10 bg-surface/60 p-5 sm:p-7">
         <div>
           <label htmlFor="name" className="mb-1.5 block text-sm font-semibold">Název *</label>
