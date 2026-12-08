@@ -22,11 +22,12 @@ kompatibilitu UCA i ostatních projektů a nevyžaduje migraci jejich dat.
 
 ## Známá omezení
 
-- Starý záznam zůstává v UCA jako `approved`; katalog ho skryje až podle
-  `revisionOf` v novější schválené revizi.
-- Veřejné deriváty starých médií mohou zůstat dostupné na přesné URL, i když
-  je katalog už nepoužívá. Nejsou odkazované z detailu aplikace.
-- UCA admin neumí revizi automaticky archivovat; Vidí oba records.
+- Starý záznam zůstává v UCA jako `approved` pro historii; katalog ho skryje
+  podle `revisionOf` v novější schválené revizi.
+- Při schválení revize UCA observer unpublishne veřejné deriváty staršího
+  záznamu, takže přesné URL starých obrázků přestanou servírovat obsah.
+  Zdrojová média zůstávají private pro audit.
+- UCA admin neumí revizi automaticky archivovat; vidí oba records.
 - Mazání celé historie revizí není zatím automatizované.
 
 ## Návrh univerzálního verzování v UCA

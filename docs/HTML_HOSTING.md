@@ -116,6 +116,7 @@ po schválení.
 ## Revize publikovaného výtvoru
 
 Při úpravě schváleného výtvoru vznikne nový UCA record s `data.revisionOf`.
-Původní verze zůstává veřejná až do schválení nové revize. Katalog a sandbox
-sync zobrazí jen nejnovější schválenou revizi. Podrobnosti a návrh
+Původní verze zůstává veřejná až do schválení nové revize. Po schválení
+UCA unpublishne veřejné deriváty starší verze a katalog i sandbox sync
+zobrazí jen nejnovější schválenou revizi. Podrobnosti a návrh
 univerzálního verzování v UCA jsou v [VERSIONING.md](VERSIONING.md).
