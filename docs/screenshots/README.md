@@ -73,3 +73,4 @@ není v UI ani v `/api/auth/me` vystavený.
 
 Screenshoty vznikly na produkci s dočasným testovacím účtem; po ověření byl
 účet i testovací záznamy odstraněny.
+| `ux-submitted-banner.webp` | potvrzení „Odesláno ke schválení“ s časem a přetrvávajícím stavem |
