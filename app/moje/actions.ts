@@ -371,6 +371,7 @@ export async function updateMyApp(form: FormData): Promise<void> {
   }
 
   if (submit) {
+    data = { ...data, submittedAt: new Date().toISOString() };
     let alreadyCounted = true;
     let usage: Awaited<ReturnType<typeof getPublicationUsage>> | null = null;
     try {
@@ -411,7 +412,7 @@ export async function updateMyApp(form: FormData): Promise<void> {
 
     revalidatePath("/moje");
     revalidatePath("/aplikace");
-    redirect(`/moje?odeslano=1`);
+    redirect(`/moje/${targetId}/upravit?odeslano=1`);
   }
 
   try {

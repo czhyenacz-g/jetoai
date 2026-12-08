@@ -27,7 +27,7 @@ export default async function EditMyAppPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ chyba?: string; ulozene?: string }>;
+  searchParams: Promise<{ chyba?: string; ulozene?: string; odeslano?: string }>;
 }) {
   const user = await requireUser("/moje");
   const { id: rawId } = await params;
@@ -82,6 +82,20 @@ export default async function EditMyAppPage({
     approved: "Schváleno",
     rejected: "Zamítnuto",
   };
+  const submittedAtRaw =
+    typeof data.submittedAt === "string" ? data.submittedAt : record.updated_at;
+  const submittedAt =
+    submittedAtRaw && Number.isFinite(Date.parse(submittedAtRaw))
+      ? new Date(submittedAtRaw).toLocaleString("cs-CZ", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZone: "Europe/Prague",
+        })
+      : null;
+  const showSubmitted = record.status === "pending" && Boolean(query.odeslano || record.status === "pending");
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
@@ -96,11 +110,20 @@ export default async function EditMyAppPage({
         </span>
       </div>
 
-      {query.ulozene && (
+      {showSubmitted ? (
+        <div role="status" className="mt-4 rounded-2xl border border-amber-300/40 bg-amber-400/10 px-4 py-4 text-amber-100">
+          <div className="font-display text-lg font-extrabold text-ink">✓ Odesláno ke schválení</div>
+          <p className="mt-1 text-sm leading-relaxed">
+            Výtvor je {submittedAt ? `od ${submittedAt}` : "nyní"} ve frontě ruční
+            kontroly. Ozveme se e-mailem; stav můžeš kdykoli zkontrolovat tady
+            nebo v Moje výtvory.
+          </p>
+        </div>
+      ) : query.ulozene ? (
         <div className="mt-4 rounded-2xl border border-lime-300/30 bg-lime-400/10 px-4 py-3 text-sm text-lime-100">
           Uloženo.
         </div>
-      )}
+      ) : null}
       {query.chyba && (
         <div className="mt-4 rounded-2xl border border-rose-300/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-100">
           {query.chyba === "limit"

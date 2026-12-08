@@ -23,8 +23,13 @@ const STATUS: Record<string, { label: string; className: string }> = {
   rejected: { label: "Zamítnuto", className: "border-rose-300/40 bg-rose-400/10 text-rose-200" },
 };
 
-export default async function MyAppsPage() {
+export default async function MyAppsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ odeslano?: string }>;
+}) {
   const user = await requireUser("/moje");
+  const query = await searchParams;
   const userKey = publicationUserKeyFromIdentity(user.uuid);
   const [records, usage] = await Promise.all([
     listRecords("apps", { actingIdentity: user.uuid, perPage: 50, maxPages: 2 }),
@@ -39,6 +44,12 @@ export default async function MyAppsPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <Breadcrumbs items={[{ label: "Domů", href: "/" }, { label: "Moje výtvory" }]} />
+
+      {query.odeslano && (
+        <div role="status" className="mt-4 rounded-2xl border border-amber-300/40 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
+          ✓ Odesláno ke schválení. Výtvor je ve frontě ruční kontroly.
+        </div>
+      )}
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
