@@ -111,35 +111,31 @@ export function SiteHeader() {
         </div>
       </div>
 
-      {open && (
-        <div
-          id="mobile-menu"
-          className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto border-t border-white/10 bg-bg px-4 pb-10 pt-4 lg:hidden"
-        >
-          <nav className="flex flex-col gap-1" aria-label="Mobilní navigace">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="rounded-xl px-3 py-3 text-base font-semibold text-ink hover:bg-white/5"
-              >
-                {link.label}
-              </Link>
-            ))}
+      <div
+        id="mobile-menu"
+        hidden={!open}
+        className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto border-t border-white/10 bg-bg px-4 pb-10 pt-4 lg:hidden"
+      >
+        <nav className="flex flex-col gap-1" aria-label="Mobilní navigace">
+          {NAV_LINKS.map((link) => (
             <Link
-              href="/pridat"
-              className="btn-primary mt-3 w-full text-base"
+              key={link.href}
+              href={link.href}
+              className="rounded-xl px-3 py-3 text-base font-semibold text-ink hover:bg-white/5"
             >
-              ＋ Přidat svůj výtvor
+              {link.label}
             </Link>
-            <AuthNav mobile />
-            <div className="mt-4 flex items-center justify-between rounded-xl border border-white/10 bg-surface px-3 py-2.5">
-              <span className="text-sm text-muted">Barevné téma</span>
-              <ThemeSwitcher compact />
-            </div>
-          </nav>
-        </div>
-      )}
+          ))}
+          <Link href="/pridat" className="btn-primary mt-3 w-full text-base">
+            ＋ Přidat svůj výtvor
+          </Link>
+          <AuthNav mobile />
+          <div className="mt-4 flex items-center justify-between rounded-xl border border-white/10 bg-surface px-3 py-2.5">
+            <span className="text-sm text-muted">Barevné téma</span>
+            <ThemeSwitcher compact />
+          </div>
+        </nav>
+      </div>
     </header>
   );
 }

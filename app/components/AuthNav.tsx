@@ -77,7 +77,11 @@ export function AuthNav({ mobile = false }: { mobile?: boolean }) {
   const name = user?.profile?.display_name ?? "Můj účet";
 
   if (mobile) {
-    if (me?.configured && user) {
+    if (!me) {
+      return <div className="mt-3 rounded-xl border border-white/10 bg-surface px-4 py-3 text-sm text-muted">Načítám účet…</div>;
+    }
+
+    if (me.configured && user) {
       return (
         <div className="mt-3 rounded-2xl border border-white/10 bg-surface px-4 py-4">
           <div className="flex items-center gap-3">
