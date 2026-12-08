@@ -1,10 +1,9 @@
 # Google OAuth — přesný postup zprovoznění
 
-Stav k 7. 12. 2026: **klientská část OAuth je implementovaná, ale vypnutá.**
-Na stroji není žádný Google OAuth klient a v ostatních projektech žádný
-použitelný Google client také není (Neon Auth je ve stavu „provisioning“).
-Kód se aktivuje nastavením credentials a `NEXT_PUBLIC_ACCOUNTS_ENABLED=true`.
-Níže je postup a co je hotové.
+Stav k 8. 12. 2026: **OAuth je nakonfigurovaný v produkci.** Client ID,
+Client Secret a SESSION_SECRET jsou ve Vercelu; redirect URI je
+`https://jetoai.cz/api/auth/google/callback`. Klientský JSON je uložený
+mimo repo v `~/.config/jetoai/google-oauth-client.json` (600).
 
 ## 1. Proč nesdílet existujícího klienta
 

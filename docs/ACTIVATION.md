@@ -1,45 +1,23 @@
 # Aktivace prvního externího tvůrce
 
-Vše ostatní je hotové. Veřejné publikování drží zavřené pouze chybějící
-Google OAuth a Cloudflare Turnstile credentials. Agent k nim nemá přístup:
-na stroji není Google Cloud session, Cloudflare API token ani přihlášený
-prohlížeč.
+Google OAuth je **nakonfigurovaný v produkci** (Client ID, Client Secret a
+SESSION_SECRET jsou ve Vercelu). Veřejné publikování drží zavřené už jen
+chybějící Cloudflare Turnstile credentials. Agent k Cloudflare nemá přístup:
+na stroji není Cloudflare API token ani přihlášený prohlížeč.
 
-## 1. Google OAuth
+## 1. Google OAuth — hotovo
 
-**Proč to nejde automaticky:** vytvoření OAuth klienta vyžaduje přihlášení
-do Google Cloud Console a potvrzení consent screenu; na stroji není žádná
-aktivní session ani service account.
+Client ID, Client Secret a SESSION_SECRET jsou nastavené ve Vercel
+Production. Redirect URI v Google console je
+`https://jetoai.cz/api/auth/google/callback`. Ověřeno, že konfigurační JSON
+má přesně tuto redirect URI.
 
-**Odkaz:** https://console.cloud.google.com/apis/credentials
+Branding stránky pro Google:
 
-**Postup:**
-
-1. Vytvoř/vyber Google Cloud projekt.
-2. APIs & Services → OAuth consent screen:
-   - External, název `JeToAI.cz`, support e-mail `info@jetoai.cz`.
-   - Scopes: `openid`, `email`, `profile`.
-3. Credentials → Create credentials → OAuth client ID → Web application.
-4. Authorized JavaScript origins: `https://jetoai.cz`
-5. Authorized redirect URI:
-   `https://jetoai.cz/api/auth/google/callback`
-6. Zkopíruj Client ID a Client Secret.
-
-**Potřebné údaje:** `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
-
-**Bezpečné nastavení:** spusť z kořene repa:
-
-```bash
-GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=... \
-TURNSTILE_SITE_KEY=... TURNSTILE_SECRET_KEY=... \
-./scripts/activate-production.sh
-```
-
-Skript vygeneruje `SESSION_SECRET`, nastaví Vercel env jako sensitive a
-nasadí produkci. Hodnoty se nikam nelogují.
-
-**Co udělám potom automaticky:** ověřím login, `/moje`, koncept, odeslání,
-schválení a zobrazení v katalogu; případné chyby opravím.
+- Zásady ochrany osobních údajů:
+  `https://jetoai.cz/zasady-ochrany-osobnich-udaju`
+- Podmínky používání:
+  `https://jetoai.cz/podminky-pouziti`
 
 ## 2. Cloudflare Turnstile
 
@@ -50,18 +28,25 @@ přihlášená session.
 
 **Postup:**
 
-1. Add widget → název `JeToAI.cz`.
-2. Hostnames: `jetoai.cz`, `www.jetoai.cz`.
-3. Widget mode: Managed.
+1. Add widget, název `JeToAI.cz`.
+2. Hostnames `jetoai.cz`, `www.jetoai.cz`.
+3. Mode Managed.
 4. Zkopíruj Site Key a Secret Key.
 
-**Potřebné údaje:** `NEXT_PUBLIC_TURNSTILE_SITE_KEY`,
+**Potřebná data:** `NEXT_PUBLIC_TURNSTILE_SITE_KEY`,
 `TURNSTILE_SECRET_KEY`.
 
-**Bezpečné nastavení:** stejný `activate-production.sh` výše.
+**Bezpečná konfigurace:** spusť z kořene repa:
 
-**Co udělám potom automaticky:** ověřím, že bez tokenu server odmítne
-(400), s tokenem projde, a že se veřejné nahrávání otevřelo.
+```bash
+TURNSTILE_SITE_KEY=... TURNSTILE_SECRET_KEY=... ./scripts/activate-production.sh
+```
+
+Skript nastaví sensitive Vercel env, případně doplní Google/SESSION a nasadí
+produkci. Hodnoty nevypisuje.
+
+**Co udělám potom automaticky:** negativní test bez tokenu (400), pozitivní
+test s tokenem, otevření veřejného nahrávání a E2E test s HTML hrou.
 
 ## 3. Search Console a Seznam
 
@@ -89,7 +74,8 @@ produkční sitemapu, robots a indexační meta.
 - E-mailové notifikace jsou napojené a testované.
 - UCA identity, ACL, karanténa a retence jsou hotové.
 - Vercel Pro je ověřený.
-- Šestikrokový průvodce a `/chatgpt` jsou hotové.
+- Šestikrokový průvodce, `/chatgpt` a HTML sandbox jsou hotové.
+- Google OAuth credentials jsou nastavené v produkci.
 
 ## 5. Po aktivaci
 

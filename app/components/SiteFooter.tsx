@@ -109,7 +109,16 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-8 flex flex-col justify-between gap-3 border-t border-white/10 pt-6 text-xs text-muted sm:flex-row">
-          <p>© {new Date().getFullYear()} {SITE_NAME}. Obsah katalogu vytvářejí tvůrci a redakce.</p>
+          <p>
+            © {new Date().getFullYear()} {SITE_NAME}. Obsah katalogu vytvářejí tvůrci a redakce.{" "}
+            <Link href="/podminky-pouziti" className="underline underline-offset-4 hover:text-ink">
+              Podmínky používání
+            </Link>{" "}
+            ·{" "}
+            <Link href="/zasady-ochrany-osobnich-udaju" className="underline underline-offset-4 hover:text-ink">
+              Zásady ochrany osobních údajů
+            </Link>
+          </p>
           <p>
             Některé odkazy jsou partnerské. Pokud přes ně nakoupíš, můžeme získat provizi.
           </p>

@@ -16,16 +16,14 @@ Pořadí odpovídá riziku a cíli získat první externí tvůrce.
 
 Bez tohoto kroku je veřejné nahrávání záměrně zavřené.
 
-## 2. Google OAuth — účty tvůrců
+## 2. Google OAuth — hotovo
 
-- [ ] Vytvořit OAuth consent screen a Web Client podle
-      [GOOGLE_OAUTH.md](GOOGLE_OAUTH.md).
-- [ ] Redirect URI: `https://jetoai.cz/api/auth/google/callback`.
-- [ ] Nastavit `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET`.
-- [x] Login/callback/logout, UCA identity/ACL a Moje výtvory jsou implementované.
-- [ ] Ověřit je s reálnými credentials (bez nich nelze dokončit).
-- [ ] Otestovat cizí výtvory, odhlášení, blokaci a limity.
-- [ ] Teprve pak `NEXT_PUBLIC_ACCOUNTS_ENABLED=true`.
+- [x] OAuth consent screen a Web Client.
+- [x] Redirect URI `https://jetoai.cz/api/auth/google/callback`.
+- [x] `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET` ve Vercelu.
+- [x] `NEXT_PUBLIC_ACCOUNTS_ENABLED=true`.
+- [x] Login/callback/logout a UCA identity/ACL implementované.
+- [ ] Ověřit reálný login testovacím Google účtem po nasazení.
 
 ## 3. Search Console a Seznam
 
