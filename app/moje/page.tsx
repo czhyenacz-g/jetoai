@@ -43,7 +43,7 @@ export default async function MyAppsPage() {
           </h1>
           <p className="mt-2 text-sm text-muted">
             {user.profile?.display_name ?? "Tvůrce"}
-            {user.email ? ` · ${user.email}` : ""}
+            {user.profile?.is_public ? " · veřejný profil" : " · neveřejný profil"}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

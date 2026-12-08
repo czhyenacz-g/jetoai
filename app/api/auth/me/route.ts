@@ -12,7 +12,6 @@ export async function GET() {
       user: user
         ? {
             uuid: user.uuid,
-            email: user.email,
             profile: user.profile
               ? {
                   display_name: user.profile.display_name,

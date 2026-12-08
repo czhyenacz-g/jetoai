@@ -43,3 +43,18 @@ Screenshoty kroků 2–6 vznikly lokálně se simulovanou identitou, aby byly
 vidět i kroky za přihlášením. Produkce bez Google OAuth credentials zobrazí
 krok 2 jako vysvětlení, že přihlášení ještě není dostupné; kroky 3–6 lze
 prohlédnout, ale odeslání je vypnuté.
+
+## Přihlášení a uživatelské menu
+
+| Soubor | Obrazovka |
+|---|---|
+| `auth-desktop-logged-in.webp` | desktop, přihlášený uživatel – avatar + křestní jméno |
+| `auth-desktop-menu.webp` | desktop, otevřené menu účtu |
+| `auth-desktop-1280.webp` | desktop 1280 px, přihlášený stav |
+| `auth-desktop-logged-out.webp` | desktop, nepřihlášený – „Přihlásit se“ |
+| `auth-mobile-logged-in.webp` | mobil, přihlášený – avatar v hlavičce |
+| `auth-mobile-logged-out.webp` | mobil, nepřihlášený – ikona přihlášení |
+| `auth-mobile-menu.webp` | mobilní menu s profilem a odkazy |
+
+Screenshoty jsou z lokálního testovacího účtu se simulovanou session; e-mail
+není v UI zobrazený.
