@@ -80,6 +80,6 @@ k použití a doporučenou kategorii. Nepředpokládej dostupnost trvalého
 ## Stav podpory
 
 - Externí aplikace: **přijímáme** (bez automatického iframe, ten je ruční).
-- Jediný HTML soubor: **technicky připraveno, veřejně vypnuto** do nasazení
+- Jediný HTML soubor: aktivní, spouštěný v izolovaném sandboxu po schválení
   odděleného izolovaného hostingu (R2/Workers + vlastní doména).
 - ZIP, backend, PHP/Python/Node, externí API: **nepodporujeme**.

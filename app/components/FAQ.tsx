@@ -21,7 +21,7 @@ const faqs = [
   },
   {
     q: "Ukládá JeToAI.cz moje obrázky?",
-    a: "V aktuální V1 JeToAI.cz obrázky vůbec nepřijímá. Uživatel je případně nahrává přímo externím službám a řídí se jejich podmínkami.",
+    a: "Ano, pokud je nahraješ jako součást publikace. Hlavní obrázek je povinný při odeslání ke schválení; média ukládáme v karanténě a veřejně se zobrazí až po schválení.",
   },
   {
     q: "Proč používáte více způsobů ověřování?",

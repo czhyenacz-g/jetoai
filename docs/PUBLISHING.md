@@ -164,7 +164,7 @@ stačí, ale pro větší objem doporučujeme doplnit.
 5. Při zamítnutí pošli autorovi e-mail s důvodem (ručně; notifikace není).
 
 **Nikdy neotvírej uživatelský HTML v privilegovaném kontextu administrace.**
-Dnes se HTML nepřijímá. Až bude, kontroluj ho jen v sandboxované doméně.
+HTML se přijímá jako jeden samostatný soubor a spouští se jen v sandboxované doméně.
 
 ## Video
 
