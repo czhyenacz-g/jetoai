@@ -1,8 +1,9 @@
 # Publikační platforma — hosting na `*.jetoai.cz`
 
-Stav 24. 12. 2026, fáze 1. Hosting je implementovaný a otestovaný lokálně,
-**v produkci zatím neběží**. Modul v UCA je nasazený, ale vypnutý; Worker
-a R2 čekají na Cloudflare, viz [kroky pro majitele](HOSTING_OWNER_STEPS.md). Veřejný upload na subdomény je
+Stav 24. 12. 2026, fáze 1. Hosting **běží v produkci** (Worker, R2, modul
+v UCA) a drží dvě testovací aplikace: <https://rozdel-ucet.jetoai.cz/> a
+<https://trefa.jetoai.cz/>. DNS celé domény spravuje Cloudflare, viz
+[průběh přechodu](HOSTING_OWNER_STEPS.md). Veřejný upload na subdomény je
 vypnutý.
 
 ## Co kde je
@@ -40,9 +41,10 @@ při každém požadavku, takže vypnutí platí hned.
 - Katalog: formulář `/pridat` → UCA záznam `pending` → ruční schválení →
   jeden HTML soubor do 1 MB na `sandbox.jetoai.cz/<slug>/` (nginx, cron po
   minutě). **Tento tok se nezměnil** a na nové platformě nezávisí.
-- DNS je u Wedosu (WAPI přes `vedos-dns`), záznamy: apex, `www`, `sandbox`,
-  MX, TXT. Wildcard neexistuje. **DNSSEC je zapnutý.**
-- Cloudflare: existuje jen Turnstile. Žádný API token, zóna, R2 ani Worker.
+- DNS bylo před nasazením u Wedosu se zapnutým DNSSEC. Od 24. 12. 2026 je
+  v Cloudflare (DNSSEC vypnutý); apex, `www` a `sandbox` musí zůstat
+  **DNS only**. Změny přes `vedos-dns` se u této domény už neprojeví.
+- Cloudflare: před nasazením existoval jen Turnstile.
 - MCP server jsme v projektu nenašli. Použitelné hotové části: UCA tokeny se
   scopy, `X-UCA-Identity`, `audit_logs`, `human_requests` (upozornění
   e-mailem) a plánovač.
@@ -268,8 +270,7 @@ Zdroje: [Artifacts](https://support.claude.com/en/articles/9547008-publishing-an
 
 ## Další fáze
 
-1. Majitel projde [kroky v Cloudflare](HOSTING_OWNER_STEPS.md) a testovací
-   aplikace poběží na skutečných subdoménách.
+1. ~~Nasazení na skutečné subdomény.~~ Hotovo 24. 12. 2026.
 2. Rozhodnutí o samostatné doméně pro cizí aplikace.
 3. Moderace, nahlášení zneužití a záloha R2, potom otevření přihlášeným
    uživatelům.

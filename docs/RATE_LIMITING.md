@@ -34,9 +34,8 @@ globální. Pro první provoz to kompenzují:
 
 - Turnstile nevyžaduje přesun DNS.
 - WAF rate limiting vyžaduje, aby doména procházela přes Cloudflare proxy
-  (změna nameserverů z Wedos na Cloudflare).
-- **Pozor:** DNS používá Wedos a e-mail Zoho. Před přesunem je nutné
-  zkopírovat MX, SPF, DKIM a DMARC záznamy, jinak hrozí výpadek e-mailu.
+  (dnes neprochází). DNS už v Cloudflare je (od 24. 12. 2026), ale web je záměrně
+  **DNS only**, takže WAF pro něj zatím neplatí.
 - Pravidla např.:
   - `/api/submissions` — 5 requestů / 10 min / IP, block 10 min,
   - `/api/interest` — 5 requestů / 10 min / IP, block 10 min,

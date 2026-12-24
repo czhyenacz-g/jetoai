@@ -5,7 +5,8 @@ Pořadí odpovídá riziku a cíli získat první externí tvůrce.
 
 ## 0. Hosting aplikací na subdoménách
 
-- [ ] Projít [HOSTING_OWNER_STEPS.md](HOSTING_OWNER_STEPS.md).
+- [x] Projít [HOSTING_OWNER_STEPS.md](HOSTING_OWNER_STEPS.md).
+- [ ] Poslat zkušební e-mail na `@jetoai.cz` (po změně nameserverů).
 
 ## 1. Cloudflare Turnstile — odemkne publikování
 

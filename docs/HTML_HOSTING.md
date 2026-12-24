@@ -26,7 +26,7 @@ UCA (VPS)                          sandbox (stejný VPS)
 
 ## DNS a TLS
 
-- `sandbox.jetoai.cz` má explicitní A `178.104.20.225` u Wedosu.
+- `sandbox.jetoai.cz` má explicitní A `178.104.20.225` v Cloudflare (DNS only).
 - Původní divoké `*` A záznamy na Wedos parking byly odstraněny, aby
   subdoména spolehlivě mířila na VPS. Ostatní explicitní záznamy zůstaly.
 - TLS certifikát: Let's Encrypt, `certbot --nginx`, automatická renew.

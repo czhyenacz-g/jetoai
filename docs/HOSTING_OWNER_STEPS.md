@@ -1,5 +1,14 @@
 # Hosting: co musí udělat majitel
 
+> **Hotovo 24. 12. 2026.** Zbývá jen zkušební e-mail na `@jetoai.cz`. Postup
+> níže zůstává jako záznam. DNSSEC a nameservery se přepnuly přes WAPI:
+> `vedos-dns dnssec jetoai.cz off` a `vedos-dns nameservers jetoai.cz …`
+> (NSSET `JETOAI-CLOUDFLARE`).
+>
+> **Návrat k Wedosu:** `vedos-dns nameservers jetoai.cz ns.wedos.com ns.wedos.cz
+> ns.wedos.eu ns.wedos.net --nsset WEDOS --apply --force-critical`. Aplikace na
+> `*.jetoai.cz` tím přestanou fungovat.
+
 Všechno ostatní je připravené. Pořadí je důležité: **DNSSEC se musí vypnout
 dřív, než se změní nameservery.** Jinak přestane fungovat celý web i e-mail.
 
