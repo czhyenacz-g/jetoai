@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.darbujan/jetoai",
+  "title": "JeToAI.cz",
+  "description": "Czech catalogue of apps and games built with AI, with guides and publishing rules.",
+  "version": "1.0.0",
+  "websiteUrl": "https://jetoai.cz/mcp",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://jetoai.cz/api/mcp"
+    }
+  ]
+}

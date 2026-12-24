@@ -19,6 +19,7 @@ const STATIC_PAGES: { path: string; priority: number; changeFrequency: "daily" |
   { path: "/ano", priority: 0.5, changeFrequency: "yearly" },
   { path: "/ne", priority: 0.5, changeFrequency: "yearly" },
   { path: "/o-projektu", priority: 0.5, changeFrequency: "yearly" },
+  { path: "/mcp", priority: 0.4, changeFrequency: "monthly" },
   { path: "/podminky-pouziti", priority: 0.3, changeFrequency: "yearly" },
   { path: "/zasady-ochrany-osobnich-udaju", priority: 0.3, changeFrequency: "yearly" },
 ];

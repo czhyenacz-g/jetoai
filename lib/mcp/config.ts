@@ -1,0 +1,41 @@
+import type { McpConfig } from "./core.ts";
+
+// Jediný zdroj pravdy pro MCP server, /mcp, /llms.txt, /mcp.json a server.json.
+// Po změně spusťte `node scripts/mcp-server-json.ts` a zvyšte `version`.
+export const mcpConfig: McpConfig = {
+  id: "jetoai",
+  visibility: "public",
+  registryName: "com.darbujan/jetoai",
+  name: "JeToAI.cz",
+  url: "https://jetoai.cz",
+  lang: "cs",
+  country: "CZ",
+  description: "Katalog aplikací a her vytvořených s umělou inteligencí, české návody a pravidla pro publikování.",
+  descriptionEn: "Czech catalogue of apps and games built with AI, how-to guides and the technical rules for publishing your own app.",
+  shortEn: "Czech catalogue of apps and games built with AI, with guides and publishing rules.",
+  problem: "Kdo si s AI vyrobí vlastní aplikaci nebo hru, nemá ji kde jednoduše ukázat. Kdo takové věci hledá, najde je roztroušené po sítích.",
+  lead: "Asistent prohledá katalog aplikací a her, najde český návod a zjistí, co musí splnit HTML aplikace, aby šla na JeToAI.cz publikovat.",
+  audience: ["lidé, kteří tvoří s AI", "hráči", "učitelé a začátečníci"],
+  topics: ["umělá inteligence", "vibe coding", "HTML hry", "návody", "rozpoznání AI obsahu"],
+  capabilities: ["vyhledání aplikace nebo hry", "vyhledání a přečtení návodu", "pravidla publikování"],
+  categories: ["AI", "Developer Tools", "Games"],
+  keywords: ["AI apps", "vibe coding", "HTML games", "Czech", "catalogue", "guides"],
+  links: [
+    { title: "Katalog", description: "Aplikace a hry vytvořené s AI.", url: "/aplikace", category: "katalog" },
+    { title: "Hry", description: "Hry, které jde rovnou hrát v prohlížeči.", url: "/kategorie/hry", category: "katalog" },
+    { title: "Návody", description: "Tvorba, publikování, obrázky a video.", url: "/navody", category: "návody" },
+    { title: "App Standard", description: "Technická pravidla pro publikované aplikace.", url: "/app-standard", category: "publikování" },
+    { title: "Přidat výtvor", description: "Formulář pro tvůrce, příspěvky schvaluje redakce.", url: "/pridat", category: "publikování" },
+    { title: "Jak poznat AI obrázek", description: "Znaky, podle kterých jde AI obrázek poznat.", url: "/jak-poznat-ai-obrazek", category: "rozpoznání AI" },
+    { title: "AI detektory", description: "Přehled nástrojů a jejich omezení.", url: "/ai-detektory", category: "rozpoznání AI" },
+    { title: "O projektu", description: "Kdo web dělá a proč.", url: "/o-projektu", category: "o webu" },
+  ],
+  examples: ["Najdi na JeToAI.cz hru, kterou si můžu zahrát v prohlížeči.", "Jak vytvořím aplikaci v ChatGPT?", "Co musí splnit moje HTML hra, aby šla publikovat?"],
+  examplesEn: ["Find a browser game on JeToAI.cz.", "How do I build an app in ChatGPT?", "What must my HTML game meet to be published?"],
+  dataNote: "Server vrací jen schválené a zveřejněné položky katalogu. Nic nepublikuje a neanalyzuje obrázky ani texty, jestli je vytvořila AI. Část aplikací běží na webech jejich autorů.",
+  dataNoteEn: "The server returns only approved, public catalogue items. It publishes nothing and does not check whether an image or text was made by AI. Some apps run on their authors' own sites.",
+  contactUrl: "/o-projektu",
+  privacyUrl: "/zasady-ochrany-osobnich-udaju",
+  termsUrl: "/podminky-pouziti",
+  version: "1.0.0",
+};

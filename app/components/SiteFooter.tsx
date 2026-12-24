@@ -21,6 +21,7 @@ const creatorLinks = [
   { href: "/app-standard", label: "JeToAI App Standard" },
   { href: "/podminky-pouziti", label: "Pravidla publikování" },
   { href: "/o-projektu", label: "O projektu" },
+  { href: "/mcp", label: "Pro AI (MCP)" },
 ];
 
 export function SiteFooter() {
