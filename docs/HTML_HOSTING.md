@@ -1,5 +1,8 @@
 # HTML hosting — skutečný stav
 
+> Týká se katalogového sandboxu `sandbox.jetoai.cz`. Hosting celých aplikací
+> na vlastních subdoménách popisuje [PUBLISHING_PLATFORM.md](PUBLISHING_PLATFORM.md).
+
 Stav 7. 12. 2026: **HTML sandbox je technicky aktivní** na
 `https://sandbox.jetoai.cz`. Veřejné nahrávání HTML v průvodci je ale
 aktivní; vyžaduje Google OAuth a Turnstile. `apps` kolekce

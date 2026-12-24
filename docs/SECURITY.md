@@ -126,6 +126,11 @@ nahrávání je aktivní a chráněné Google OAuth + Turnstile.
 - Limity: 1 MB, jeden soubor, žádný ZIP, žádné síťové požadavky.
 - Detail: [HTML_HOSTING.md](HTML_HOSTING.md).
 
+## Aplikace na `*.jetoai.cz`
+
+Model hrozeb, ověření izolace a podmínky pro otevření cizím autorům jsou
+v [PUBLISHING_PLATFORM.md](PUBLISHING_PLATFORM.md#bezpečnost).
+
 ## Známá omezení
 
 - CSP bez nonce (Next.js inline bootstrap).

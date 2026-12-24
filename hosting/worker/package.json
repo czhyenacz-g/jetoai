@@ -1,0 +1,12 @@
+{
+  "name": "jetoai-hosting-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "test": "node --test --test-timeout=60000"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

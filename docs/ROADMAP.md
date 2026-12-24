@@ -35,15 +35,14 @@
 | Účty tvůrců (Google) | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET` | přihlášení, profil, vlastní výtvory, odhlášení |
 | Turnstile | hotovo | klíče v produkci; server odmítá chybějící/neplatný token |
 | Google Search Console | ověřovací token | property ověřená, sitemap odeslaná |
-
+| Aplikace na `*.jetoai.cz` | Cloudflare zóna, R2 a token | testovací aplikace běží, viz [PUBLISHING_PLATFORM.md](PUBLISHING_PLATFORM.md) |
 
 ## Záměrně vypnuto
 
-- Veřejné nahrávání HTML (chybí izolovaný hosting).
+- Veřejný upload na subdomény (chybí samostatná doména a moderace).
 - Platební brána (chybí provider a právní základ).
 - Automatické výplaty a úschova.
 - Trvalá paměť aplikací.
-- Record-level ACL v UCA.
 
 ## Nejbližší kroky (v tomto pořadí)
 
@@ -81,7 +80,7 @@ Nejsou to garance. Sledujeme chování uživatelů, ne počet funkcí.
 
 ## Co nebudovat
 
-Vlastní sociální síť, komentáře, chat, video hosting, ZIP hosting,
+Vlastní sociální síť, komentáře, chat, video hosting,
 PHP/Python/Node runtime, vlastní databáze pro každou aplikaci, mobilní
 aplikace, rozsáhlý developerský portál. Tyto věci nejsou potřeba k prvnímu
 příjmu a odvádějí pozornost.

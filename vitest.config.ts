@@ -1,9 +1,11 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
     environment: "node",
+    // Hosting má vlastní testy (npm run test:hosting).
+    exclude: [...configDefaults.exclude, "hosting/**"],
   },
   resolve: {
     alias: {

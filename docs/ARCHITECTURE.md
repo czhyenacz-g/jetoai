@@ -103,8 +103,9 @@ Vercel / Next.js 15 (App Router)
 
 ## Co záměrně chybí
 
-- Databáze uživatelů (čeká na Google OAuth).
-- Hosting uživatelského HTML (čeká na R2/Workers a oddělenou doménu).
+- Vlastní databáze uživatelů (identity jsou v UCA).
+- Veřejný upload aplikací na subdomény. Interní základ je hotový, viz
+  [PUBLISHING_PLATFORM.md](PUBLISHING_PLATFORM.md).
 - Platby a tržiště.
 - E-mailové notifikace.
 - Trvalé ukládání dat aplikací (Memory API).

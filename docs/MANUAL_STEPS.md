@@ -3,6 +3,10 @@
 Krátký seznam toho, co nejde bezpečně dokončit bez účtů a credentials.
 Pořadí odpovídá riziku a cíli získat první externí tvůrce.
 
+## 0. Hosting aplikací na subdoménách
+
+- [ ] Projít [HOSTING_OWNER_STEPS.md](HOSTING_OWNER_STEPS.md).
+
 ## 1. Cloudflare Turnstile — odemkne publikování
 
 - [ ] Vytvořit Turnstile widget pro `jetoai.cz` (a `www.jetoai.cz`).

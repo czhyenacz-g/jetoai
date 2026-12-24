@@ -44,6 +44,7 @@ UCA_API_TOKEN=uca_...
 npm run lint
 npm run typecheck
 npm test
+npm run test:hosting   # Worker a nástroje pro *.jetoai.cz
 npm run build
 npm run seo:audit https://jetoai.cz
 ```
@@ -72,6 +73,8 @@ npm run seo:audit https://jetoai.cz
 - [Rate limiting](docs/RATE_LIMITING.md)
 - [UCA rozšíření](docs/UCA_EXTENSIONS.md)
 - [HTML hosting](docs/HTML_HOSTING.md)
+- [Publikační platforma na subdoménách](docs/PUBLISHING_PLATFORM.md)
+- [Hosting: kroky pro majitele](docs/HOSTING_OWNER_STEPS.md)
 - [Vize tržiště](docs/AI_MARKETPLACE_VISION.md)
 
 ## Stav
