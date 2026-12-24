@@ -1,8 +1,8 @@
 # Publikační platforma — hosting na `*.jetoai.cz`
 
 Stav 24. 12. 2026, fáze 1. Hosting je implementovaný a otestovaný lokálně,
-**v produkci zatím neběží**. Čeká na Cloudflare, viz
-[kroky pro majitele](HOSTING_OWNER_STEPS.md). Veřejný upload na subdomény je
+**v produkci zatím neběží**. Modul v UCA je nasazený, ale vypnutý; Worker
+a R2 čekají na Cloudflare, viz [kroky pro majitele](HOSTING_OWNER_STEPS.md). Veřejný upload na subdomény je
 vypnutý.
 
 ## Co kde je
