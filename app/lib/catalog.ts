@@ -123,8 +123,8 @@ export const SEED_APPS: readonly CatalogApp[] = [
       },
     ],
     play: {
-      kind: "internal",
-      url: "/apps/pavouk-turnaje/index.html",
+      kind: "hosted",
+      url: "https://pavouk-turnaje.jetoai.cz/",
       iframeAllowed: true,
     },
     tags: ["turnaj", "pavouk", "sport", "škola", "tisk"],
@@ -231,8 +231,8 @@ export const SEED_APPS: readonly CatalogApp[] = [
       },
     ],
     play: {
-      kind: "internal",
-      url: "/apps/snake-neon/index.html",
+      kind: "hosted",
+      url: "https://snake-neon.jetoai.cz/",
       iframeAllowed: true,
     },
     tags: ["hra", "arkáda", "snake", "retro", "mobil"],
@@ -285,8 +285,8 @@ export const SEED_APPS: readonly CatalogApp[] = [
       },
     ],
     play: {
-      kind: "internal",
-      url: "/apps/kviz-je-to-ai/index.html",
+      kind: "hosted",
+      url: "https://kviz-je-to-ai.jetoai.cz/",
       iframeAllowed: true,
     },
     tags: ["kvíz", "vzdělávání", "AI", "kritické myšlení", "škola"],
@@ -339,8 +339,8 @@ export const SEED_APPS: readonly CatalogApp[] = [
       },
     ],
     play: {
-      kind: "internal",
-      url: "/apps/paletove-studio/index.html",
+      kind: "hosted",
+      url: "https://paletove-studio.jetoai.cz/",
       iframeAllowed: true,
     },
     tags: ["design", "barvy", "paleta", "CSS", "generátor"],

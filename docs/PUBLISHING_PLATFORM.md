@@ -278,7 +278,8 @@ sama úprava v repozitáři se na subdoméně **neprojeví**, je nutné ji publi
 npm run publish:app -- publish public/apps/rozpocet-domacnosti/index.html rozpocet-domacnosti
 ```
 
-Od 25. 12. 2026 takto běží Rozpočet domácnosti.
+Od 25. 12. 2026 takto běží všech pět redakčních aplikací: Rozpočet domácnosti,
+Pavouk turnaje, Paletové studio, Snake Neon a kvíz Je to AI.
 
 ## Další fáze
 
