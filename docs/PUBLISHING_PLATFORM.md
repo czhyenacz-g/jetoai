@@ -268,6 +268,18 @@ Zdroje: [Artifacts](https://support.claude.com/en/articles/9547008-publishing-an
 [CNAME režim](https://developers.cloudflare.com/dns/zone-setups/partial-setup/),
 [Public Suffix List](https://github.com/publicsuffix/list/wiki/guidelines).
 
+## Aplikace z katalogu na vlastní subdoméně
+
+V `app/lib/catalog.ts` má taková aplikace `play.kind: "hosted"` a adresu
+`https://<subdoména>.jetoai.cz/`. Zdroj zůstává v `public/apps/<slug>/`, ale
+sama úprava v repozitáři se na subdoméně **neprojeví**, je nutné ji publikovat:
+
+```bash
+npm run publish:app -- publish public/apps/rozpocet-domacnosti/index.html rozpocet-domacnosti
+```
+
+Od 25. 12. 2026 takto běží Rozpočet domácnosti.
+
 ## Další fáze
 
 1. ~~Nasazení na skutečné subdomény.~~ Hotovo 24. 12. 2026.

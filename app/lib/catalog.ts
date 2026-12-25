@@ -11,6 +11,16 @@ export type PlayTarget =
       iframeAllowed: true;
     }
   | {
+      /**
+       * Naše aplikace publikovaná na vlastní subdoméně (docs/PUBLISHING_PLATFORM.md).
+       * Zdroj zůstává v /public/apps/<slug>/, změny je nutné znovu publikovat.
+       */
+      kind: "hosted";
+      /** https://<subdoména>.jetoai.cz/ */
+      url: string;
+      iframeAllowed: true;
+    }
+  | {
       /** Externí aplikace na cizím hostingu. */
       kind: "external";
       url: string;
@@ -167,8 +177,8 @@ export const SEED_APPS: readonly CatalogApp[] = [
       },
     ],
     play: {
-      kind: "internal",
-      url: "/apps/rozpocet-domacnosti/index.html",
+      kind: "hosted",
+      url: "https://rozpocet-domacnosti.jetoai.cz/",
       iframeAllowed: true,
     },
     tags: ["finance", "rozpočet", "kalkulačka", "úspory"],

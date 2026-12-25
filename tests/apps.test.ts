@@ -5,13 +5,14 @@ import { CATALOG_APPS } from "@/app/lib/catalog";
 
 const PUBLIC = join(process.cwd(), "public");
 
-const INTERNAL_APPS = CATALOG_APPS.filter((app) => app.play.kind === "internal");
+// Hostované aplikace mají zdroj také v /public/apps, platí pro ně stejná pravidla.
+const OWN_APPS = CATALOG_APPS.filter((app) => app.play.kind !== "external");
 
 describe("samostatné HTML aplikace", () => {
-  it.each(INTERNAL_APPS.map((app) => [app.slug, app.play] as const))(
+  it.each(OWN_APPS.map((app) => [app.slug]))(
     "%s je bezpečný jediný soubor",
-    (slug, play) => {
-      const html = readFileSync(join(PUBLIC, play.url), "utf8");
+    (slug) => {
+      const html = readFileSync(join(PUBLIC, "apps", slug, "index.html"), "utf8");
       expect(html.length).toBeLessThan(1024 * 1024);
       expect(html).toMatch(/<!doctype html>/i);
       expect(html).toMatch(/<meta[^>]+name="viewport"/i);
@@ -35,8 +36,8 @@ describe("samostatné HTML aplikace", () => {
     }
   );
 
-  it("všechny interní aplikace mají unikátní cestu", () => {
-    const urls = INTERNAL_APPS.map((app) => app.play.url);
+  it("všechny vlastní aplikace mají unikátní cestu", () => {
+    const urls = OWN_APPS.map((app) => app.play.url);
     expect(new Set(urls).size).toBe(urls.length);
   });
 });

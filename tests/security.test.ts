@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import nextConfig from "../next.config";
+import { CATALOG_APPS } from "@/app/lib/catalog";
 
 describe("bezpečnostní hlavičky", () => {
   it("izoluje /apps sandboxem bez same-origin", async () => {
@@ -14,6 +15,17 @@ describe("bezpečnostní hlavičky", () => {
     expect(csp).not.toContain("allow-same-origin");
     const robots = apps?.headers.find((header) => header.key === "X-Robots-Tag")?.value;
     expect(robots).toContain("noindex");
+  });
+
+  it("dovolí vložit každou hostovanou aplikaci z katalogu", async () => {
+    const rules = await nextConfig.headers?.();
+    const csp = rules
+      ?.find((rule) => rule.source === "/:path*")
+      ?.headers.find((header) => header.key === "Content-Security-Policy")?.value;
+    expect(csp).toMatch(/frame-src [^;]*https:\/\/\*\.jetoai\.cz/);
+    const hosted = CATALOG_APPS.filter((app) => app.play.kind === "hosted");
+    expect(hosted.length).toBeGreaterThan(0);
+    for (const app of hosted) expect(app.play.url).toMatch(/^https:\/\/[a-z0-9-]+\.jetoai\.cz\/$/);
   });
 
   it("má globální permissions policy a nosniff", async () => {
