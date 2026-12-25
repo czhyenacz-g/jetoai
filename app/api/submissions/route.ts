@@ -1,5 +1,6 @@
 import { NextResponse, after } from "next/server";
 import { getCurrentUser, isAuthConfigured } from "@/app/lib/auth";
+import { uniqueAppSlug } from "@/app/lib/app-slug";
 import { FEATURES, PUBLISHING } from "@/app/config/site";
 import { inspectHtmlFile } from "@/app/lib/html-upload";
 import { inspectUpload } from "@/app/lib/image-sniff";
@@ -388,6 +389,7 @@ export async function POST(request: Request) {
       { actingIdentity: user?.uuid }
     );
     recordCreated = true;
+    const slug = await uniqueAppSlug(validation.value.name, record.id);
 
     try {
       const coverMedia = await uploadMedia(record.id, coverFile, "cover", {
@@ -400,7 +402,6 @@ export async function POST(request: Request) {
         await uploadMedia(record.id, gif, "gif", { actingIdentity: user?.uuid });
       }
 
-      const slug = slugify(validation.value.name);
       const sandboxBase = (process.env.JETOAI_SANDBOX_BASE_URL ?? "https://sandbox.jetoai.cz").replace(/\/$/, "");
       let htmlMediaUuid: string | null = null;
       if (html) {
@@ -448,7 +449,7 @@ export async function POST(request: Request) {
     try {
       await recordPublication({
         userKey,
-        appSlug: slugify(validation.value.name),
+        appSlug: slug,
         appRecordId: record.id,
         usage,
       });

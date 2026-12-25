@@ -3,8 +3,9 @@
 Stav 24. 12. 2026, fáze 1. Hosting **běží v produkci** (Worker, R2, modul
 v UCA) a drží dvě testovací aplikace: <https://rozdel-ucet.jetoai.cz/> a
 <https://trefa.jetoai.cz/>. DNS celé domény spravuje Cloudflare, viz
-[průběh přechodu](HOSTING_OWNER_STEPS.md). Veřejný upload na subdomény je
-vypnutý.
+[průběh přechodu](HOSTING_OWNER_STEPS.md). Od 25. 12. 2026 dostávají
+subdoménu i schválené výtvory uživatelů, viz
+[NEW_CREATOR_WORKFLOW.md](NEW_CREATOR_WORKFLOW.md); přímo publikovat smí dál jen majitel.
 
 ## Co kde je
 
@@ -289,7 +290,8 @@ ručně. Bere jen změněné aplikace, vypnutou nezapne. Ověřeno 25. 12. 2026.
 ## Další fáze
 
 1. ~~Nasazení na skutečné subdomény.~~ Hotovo 24. 12. 2026.
-2. Rozhodnutí o samostatné doméně pro cizí aplikace.
+2. Samostatná doména pro cizí aplikace. Majitel se 25. 12. 2026 rozhodl začít
+   na `jetoai.cz` a přesunout je později.
 3. Moderace, nahlášení zneužití a záloha R2, potom otevření přihlášeným
    uživatelům.
 4. MCP server s OAuth.

@@ -8,7 +8,8 @@ import { inspectUpload } from "@/app/lib/image-sniff";
 import { PUBLISHING } from "@/app/config/site";
 import { fetchYouTubeThumbnail } from "@/app/lib/youtube-thumbnail";
 import { parseYouTubeUrl } from "@/app/lib/youtube";
-import { isSafePublicUrl } from "@/app/lib/submission";
+import { uniqueAppSlug } from "@/app/lib/app-slug";
+import { isSafePublicUrl, slugify } from "@/app/lib/submission";
 import {
   checkPublicationLimit,
   getPublicationUsage,
@@ -107,13 +108,7 @@ export async function createDraft(form: FormData): Promise<void> {
       "apps",
       {
         ...data,
-        slug: data.name
-          .toLowerCase()
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-+|-+$/g, "")
-          .slice(0, 60),
+        slug: slugify(data.name),
         authorName: user.profile?.display_name ?? "Tvůrce",
         authorEmail: user.email ?? "",
         authorIdentityUuid: user.uuid,
@@ -313,11 +308,19 @@ export async function updateMyApp(form: FormData): Promise<void> {
     coverSource,
   };
 
+  // Zveřejněný výtvor ani jeho nová verze adresu nikdy nemění. Koncept
+  // a zamítnutý výtvor ji neblokují, proto se při odeslání ověří znovu.
+  const currentSlug =
+    typeof record.data.slug === "string" && record.data.slug.length > 0
+      ? record.data.slug
+      : `vytvor-${id}`;
+  const slug =
+    submit && !isRevision && record.status !== "approved"
+      ? await uniqueAppSlug(currentSlug, targetId)
+      : currentSlug;
+  data = { ...data, slug };
+
   if (playMode === "html") {
-    const slug =
-      typeof record.data.slug === "string" && record.data.slug.length > 0
-        ? record.data.slug
-        : `vytvor-${id}`;
     const sandboxBase = (process.env.JETOAI_SANDBOX_BASE_URL ?? "https://sandbox.jetoai.cz").replace(/\/$/, "");
     data = {
       ...data,
@@ -400,7 +403,7 @@ export async function updateMyApp(form: FormData): Promise<void> {
       if (!alreadyCounted && !isRevision && usage) {
         await recordPublication({
           userKey,
-          appSlug: typeof record.data.slug === "string" ? record.data.slug : String(data.name),
+          appSlug: slug,
           appRecordId: targetId,
           usage,
         });

@@ -45,7 +45,7 @@ const SECTIONS = [
     title: "5. Obrázky, HTML a sandbox",
     paragraphs: [
       "Nahrané obrázky jsou do schválení privátní. Veřejný derivát vznikne až při schválení recordu; při zamítnutí, návratu k úpravě nebo smazání se veřejná verze skryje.",
-      "HTML hry běží na samostatné doméně `sandbox.jetoai.cz` v izolovaném sandboxu bez přístupu k účtům, cookies a datům JeToAI.cz. Do sandboxu se nasadí jen schválený soubor.",
+      "HTML aplikace běží na vlastních subdoménách `*.jetoai.cz` (hosting Cloudflare) nebo na `sandbox.jetoai.cz`, vždy v izolovaném sandboxu bez přístupu k účtům, cookies a datům JeToAI.cz. Zveřejní se jen schválený soubor.",
     ],
   },
   {

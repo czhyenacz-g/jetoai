@@ -12,8 +12,8 @@ export type PlayTarget =
     }
   | {
       /**
-       * Naše aplikace publikovaná na vlastní subdoméně (docs/PUBLISHING_PLATFORM.md).
-       * Zdroj zůstává v /public/apps/<slug>/, změny je nutné znovu publikovat.
+       * Aplikace na našem hostingu, vlastní subdoména nebo sandbox.jetoai.cz
+       * (docs/PUBLISHING_PLATFORM.md). Zdroj redakčních je v /public/apps/<slug>/.
        */
       kind: "hosted";
       /** https://<subdoména>.jetoai.cz/ */

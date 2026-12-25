@@ -1,5 +1,8 @@
 # HTML hosting — skutečný stav
 
+> Od 25. 12. 2026 běží schválené výtvory na vlastních subdoménách. Tento
+> sandbox zůstává jako záloha a pro staré odkazy.
+
 > Týká se katalogového sandboxu `sandbox.jetoai.cz`. Hosting celých aplikací
 > na vlastních subdoménách popisuje [PUBLISHING_PLATFORM.md](PUBLISHING_PLATFORM.md).
 

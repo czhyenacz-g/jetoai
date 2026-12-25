@@ -15,7 +15,7 @@ Tvůrce                          JeToAI.cz                     Majitel
 5. odešle ───────────────────►  kontrola, uložení neveřejně
                                 e-mail majiteli ───────────►  6. vyzkouší v UCA
                                                               7. schválí / zamítne
-                                sandbox do 1 min,       ◄───
+                                subdoména do 1 min,     ◄───
                                 katalog zhruba do 1 min
 8. dostane e-mail  ◄──────────  do 10 min
 ```
@@ -56,8 +56,8 @@ Server odmítne soubor, který obsahuje:
 - `<form>`, `<iframe>`, `<object>`, `<embed>`,
 - `eval(`, `window.open(`, `document.cookie`, `top.location`, `parent.location`.
 
-Kontrolou projde, ale nebude fungovat: `localStorage` (uložené skóre), zvuky
-a videa v souboru, `alert()` a tisk.
+Kontrolou projde, ale nebude fungovat: `localStorage` (uložené skóre) a v rámu
+katalogu také `alert()` a tisk.
 
 ## 3. Průvodce `/pridat`
 
@@ -92,46 +92,74 @@ a videa v souboru, `alert()` a tisk.
 2. Dělá aplikace to, co popis slibuje? Funguje na mobilu?
 3. Nevydává se za banku, úřad, známou značku ani přihlašovací stránku?
 4. Sedí obrázky a má tvůrce zřejmě práva k obsahu?
-5. **Nemá stejný název jako jiný schválený výtvor?** Viz známá omezení.
-6. Nastavte `approved`, nebo `rejected`.
+5. Nastavte `approved`, nebo `rejected`.
 
 ## 6. Po rozhodnutí
 
 | | Schváleno | Zamítnuto |
 |---|---|---|
-| HTML soubor | do 1 minuty na `sandbox.jetoai.cz/<název>/` | zůstává neveřejný |
+| HTML soubor | do 1–2 minut na `<adresa>.jetoai.cz` | zůstává neveřejný |
 | Katalog | zhruba do minuty na `/aplikace/<název>` | nic |
 | E-mail tvůrci | automaticky, do 10 minut | automaticky „potřebuje úpravu“, bez důvodu |
 | Další krok tvůrce | sdílí odkaz | upraví v `/moje` a odešle znovu |
 
 Konkrétní důvod zamítnutí musí majitel napsat sám, systém ho neposílá.
 
-## 7. Nová verze
+## 7. Název a adresa
+
+Název se nikdy nemění, ani když ho už někdo použil. Jedinečná je jen adresa
+(`app/lib/app-slug.ts`):
+
+| Výtvor | Název v katalogu | Adresa |
+|---|---|---|
+| první | Piškvorky | `/aplikace/piskvorky` |
+| další se stejným názvem | Piškvorky | `/aplikace/piskvorky-57` (číslo záznamu) |
+
+- Adresu drží výtvory čekající na kontrolu a schválené. Koncepty a zamítnuté ne,
+  u nich se obsazenost ověří znovu při odeslání.
+- Nová verze i přejmenovaný schválený výtvor si adresu ponechají.
+- Nové adresy mají nejvýš 40 znaků a vynechávají vyhrazená slova, protože
+  slouží i jako subdoména: `piskvorky-57.jetoai.cz`. Hra „2048“ dostane adresu
+  `aplikace-2048`, subdoména nesmí být jen z číslic.
+
+## 8. Nová verze
 
 Tvůrce otevře `/moje` → **Upravit**, nahraje nový soubor a odešle. U schválené
 aplikace zůstává stará verze veřejná, dokud majitel neschválí novou. Do limitu
 publikací se nová verze nepočítá.
 
-## 8. Vlastní adresa `název.jetoai.cz`
+## 9. Vlastní adresa `název.jetoai.cz`
 
-Aplikace od uživatelů ji **nedostávají**, běží na `sandbox.jetoai.cz/<název>/`.
-Je to záměr: podvodná stránka na subdoméně by mohla poškodit pověst celé
-`jetoai.cz`. Předpokladem je samostatná doména pro cizí aplikace, viz
-[PUBLISHING_PLATFORM.md](PUBLISHING_PLATFORM.md). Redakční aplikace vlastní
-adresu mají a publikují se automaticky po pushi do `main`.
+Od 25. 12. 2026 dostane každá schválená HTML aplikace vlastní subdoménu. Tvůrce
+pro to nic nedělá.
+
+1. Po schválení UCA do minuty publikuje soubor na `https://<adresa>.jetoai.cz/`
+   (`artisan hosting sync`) a zapíše adresu k výtvoru.
+2. Katalog ji pak spouští odtud. Do té doby, nebo když se publikování
+   nepovede, použije `sandbox.jetoai.cz/<adresa>/`.
+3. Po zamítnutí nebo smazání se subdoména do minuty vypne.
+
+Aplikace běží izolovaně: nemá přístup k přihlášení, cookies ani datům webu
+a nic neposílá na cizí servery.
+
+**Vědomé riziko (rozhodnutí majitele z 25. 12. 2026):** cizí aplikace běží pod
+hlavní doménou. Kdyby se mezi ně dostala podvodná stránka, mohou prohlížeče
+varovat před celou `jetoai.cz`. Chrání před tím ruční schvalování. Později se
+počítá s přesunem na samostatnou doménu.
+
+**Podezřelá aplikace:** výtvor v UCA hned zamítněte. Pro okamžité vypnutí
+a trvalé zablokování adresy spusťte na serveru
+`php8.4 artisan hosting suspend <adresa> --reason="phishing"` a výtvor také zamítněte.
 
 ## Známá omezení
 
-1. **Dva výtvory se stejným názvem.** Adresa vzniká jen z názvu a jedinečnost
-   nikdo nekontroluje. Po schválení druhého by si oba přepisovaly soubor
-   v sandboxu a katalog by ukázal jen jeden. Do opravy to hlídá majitel.
-2. **Obecná chyba při odmítnutí souboru.** Tvůrce se nedozví, co přesně vadí.
-3. **Nahrává se jen jeden soubor,** ne ZIP ani odkaz k automatickému převodu.
-4. **Důvod zamítnutí** se tvůrci neposílá.
+1. **Obecná chyba při odmítnutí souboru.** Tvůrce se nedozví, co přesně vadí.
+2. **Nahrává se jen jeden soubor,** ne ZIP ani odkaz k automatickému převodu.
+3. **Důvod zamítnutí** se tvůrci neposílá.
 
 ## Doporučené pořadí vylepšení
 
-1. Jedinečná adresa výtvoru (oprava omezení 1).
-2. Konkrétní hláška „řádek 12: Google Fonts“ a hned u ní prompt na opravu.
-3. Pole pro důvod zamítnutí, které se pošle v e-mailu.
-4. Samostatná doména, vlastní adresy a ZIP pro cizí aplikace.
+1. Konkrétní hláška „řádek 12: Google Fonts“ a hned u ní prompt na opravu.
+2. Pole pro důvod zamítnutí, které se pošle v e-mailu.
+3. ZIP s více soubory.
+4. Samostatná doména pro cizí aplikace.

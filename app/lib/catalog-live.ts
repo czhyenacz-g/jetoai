@@ -82,9 +82,13 @@ function mapRecord(record: UcaRecord): CatalogApp | null {
   ) as CatalogApp["aiTools"];
 
   const baseSlug = text(data.slug, 60);
+  const isHtml = data.playKind === "html";
+  // Vlastní subdoménu zapisuje UCA až po úspěšném publikování, do té doby sandbox.
+  const hostedUrl = text(data.hostedUrl, 200);
   const playUrl =
+    (isHtml && hostedUrl === `https://${baseSlug}.jetoai.cz/` ? hostedUrl : "") ||
     text(data.appUrl, 500) ||
-    (data.playKind === "html" && baseSlug ? `${SANDBOX_BASE}/${baseSlug}/` : "");
+    (isHtml && baseSlug ? `${SANDBOX_BASE}/${baseSlug}/` : "");
   if (!playUrl.startsWith("https://")) return null;
 
   const appSlug =
@@ -130,22 +134,23 @@ function mapRecord(record: UcaRecord): CatalogApp | null {
     },
     screenshots: shots,
     videoUrl: text(data.videoUrl, 300) || undefined,
-    play: {
-      kind: "external",
-      url: playUrl,
-      iframeAllowed: data.iframeAllowed === true,
-      sandboxSameOrigin: data.playKind === "html" ? false : true,
-      note:
-        data.playKind === "html"
-          ? "HTML hra běží v izolovaném sandboxu JeToAI.cz."
-          : "Aplikace je hostovaná na cizím webu. Otevírá se v nové kartě a platí tam podmínky provozovatele.",
-    },
+    play: isHtml
+      ? { kind: "hosted", url: playUrl, iframeAllowed: true }
+      : {
+          kind: "external",
+          url: playUrl,
+          iframeAllowed: data.iframeAllowed === true,
+          sandboxSameOrigin: true,
+          note: "Aplikace je hostovaná na cizím webu. Otevírá se v nové kartě a platí tam podmínky provozovatele.",
+        },
     tags: stringList(data.tags, 8, 30),
     featured: false,
     license: text(data.license, 300) || "Podmínky použití určuje autor aplikace.",
     dataNotice:
       text(data.dataNotice, 400) ||
-      "Data aplikace spravuje její autor na vlastním hostingu. JeToAI.cz do ní nevidí.",
+      (isHtml
+        ? "Aplikace běží v izolovaném prostředí JeToAI.cz bez přístupu k účtům a datům webu."
+        : "Data aplikace spravuje její autor na vlastním hostingu. JeToAI.cz do ní nevidí."),
     interestEnabled: data.interest !== "ne",
     noindex: false,
   } satisfies CatalogApp;
