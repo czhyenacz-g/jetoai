@@ -26,6 +26,19 @@ describe("inspectHtmlFile", () => {
     }
   });
 
+  it("přijme SVG jmenný prostor, ale ne skutečnou adresu na stejném webu", async () => {
+    const svg = '<html><svg xmlns="http://www.w3.org/2000/svg"></svg><script>document.createElementNS(\'http://www.w3.org/2000/svg\', "path")</script></html>';
+    expect((await inspectHtmlFile(file(svg))).ok).toBe(true);
+    for (const html of [
+      '<html><img src="http://www.w3.org/Icons/w3c_home.png"></html>',
+      '<html><img src="http://www.w3.org/2000/svg/../x.png"></html>',
+      '<html><svg xmlns="http://www.w3.org/2000/svg"><image href="https://example.com/a.png"/></svg></html>',
+      '<html><script src="http://www.w3.org/2000/svg"></script></html>',
+    ]) {
+      expect((await inspectHtmlFile(file(html))).ok, html).toBe(false);
+    }
+  });
+
   it("odmítne ne-HTML a prázdný soubor", async () => {
     expect((await inspectHtmlFile(file("jen text"))).ok).toBe(false);
     expect((await inspectHtmlFile(file(""))).ok).toBe(false);

@@ -27,6 +27,13 @@ const FORBIDDEN = [
 ];
 
 /**
+ * Identifikátory jmenných prostorů (SVG, MathML…) vypadají jako adresy, ale
+ * prohlížeč z nich nic nestahuje. AI nástroje je do kódu píšou běžně.
+ */
+const NAMESPACES =
+  /(["'])http:\/\/www\.w3\.org\/(?:2000\/svg|1999\/xhtml|1999\/xlink|1998\/Math\/MathML|XML\/1998\/namespace|2000\/xmlns\/)\1/g;
+
+/**
  * Statická předkontrola HTML artefaktu. Nenahrazuje sandbox ani CSP;
  * je to jen včasné odmítnutí zjevně nepovolených závislostí.
  */
@@ -48,7 +55,8 @@ export async function inspectHtmlFile(file: File): Promise<HtmlInspection> {
   if (!lower.includes("<html") && !lower.includes("<!doctype html")) {
     return { ok: false, error: "Soubor nevypadá jako HTML dokument." };
   }
-  if (FORBIDDEN.some((pattern) => pattern.test(html))) {
+  const checked = html.replace(NAMESPACES, '""');
+  if (FORBIDDEN.some((pattern) => pattern.test(checked))) {
     return {
       ok: false,
       error:

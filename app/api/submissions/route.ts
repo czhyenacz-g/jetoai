@@ -421,7 +421,7 @@ export async function POST(request: Request) {
             playKind: html ? "html" : "external",
             htmlMediaUuid,
             appUrl: html ? `${sandboxBase}/${slug}/` : validation.value.appUrl,
-            iframeAllowed: html,
+            iframeAllowed: Boolean(html),
             source: "jetoai-web",
             submittedAt: new Date().toISOString(),
             consentAt: new Date().toISOString(),

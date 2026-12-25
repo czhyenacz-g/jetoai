@@ -283,8 +283,8 @@ Pavouk turnaje, Paletové studio, Snake Neon a kvíz Je to AI.
 
 Změnu souborů v `public/apps/` po pushi do `main` publikuje workflow
 `.github/workflows/publish-apps.yml` (skript `hosting/publish-own.mjs`). Potřebuje
-secret `JETOAI_PUBLISH_TOKEN` v GitHubu, bez něj skončí chybou a publikuje se
-ručně. Bere jen změněné aplikace, vypnutou nezapne.
+secret `JETOAI_PUBLISH_TOKEN` v GitHubu (UCA token `hosting-github-actions`). Publikovat lze i
+ručně. Bere jen změněné aplikace, vypnutou nezapne. Ověřeno 25. 12. 2026.
 
 ## Další fáze
 
