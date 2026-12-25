@@ -1,6 +1,6 @@
 # Hosting: co musí udělat majitel
 
-> **Hotovo 24. 12. 2026.** Zbývá jen zkušební e-mail na `@jetoai.cz`. Postup
+> **Hotovo 24. 12. 2026**, e-mail na `info@jetoai.cz` ověřený 25. 12. Postup
 > níže zůstává jako záznam. DNSSEC a nameservery se přepnuly přes WAPI:
 > `vedos-dns dnssec jetoai.cz off` a `vedos-dns nameservers jetoai.cz …`
 > (NSSET `JETOAI-CLOUDFLARE`).
