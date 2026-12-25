@@ -281,6 +281,11 @@ npm run publish:app -- publish public/apps/rozpocet-domacnosti/index.html rozpoc
 Od 25. 12. 2026 takto běží všech pět redakčních aplikací: Rozpočet domácnosti,
 Pavouk turnaje, Paletové studio, Snake Neon a kvíz Je to AI.
 
+Změnu souborů v `public/apps/` po pushi do `main` publikuje workflow
+`.github/workflows/publish-apps.yml` (skript `hosting/publish-own.mjs`). Potřebuje
+secret `JETOAI_PUBLISH_TOKEN` v GitHubu, bez něj skončí chybou a publikuje se
+ručně. Bere jen změněné aplikace, vypnutou nezapne.
+
 ## Další fáze
 
 1. ~~Nasazení na skutečné subdomény.~~ Hotovo 24. 12. 2026.

@@ -65,7 +65,7 @@ export function createZip(files) {
   return Buffer.concat([...parts, central, end]);
 }
 
-async function loadBundle(input) {
+export async function loadBundle(input) {
   const path = resolve(input);
   const info = await lstat(path).catch(() => null);
   if (!info) throw new Error(`Soubor nebo složka neexistuje: ${input}`);
@@ -85,7 +85,7 @@ async function loadToken() {
   return token.trim();
 }
 
-async function api(method, path, body) {
+export async function api(method, path, body) {
   const base = process.env.JETOAI_PUBLISH_API ?? "https://content-api.darbujan.com";
   const response = await fetch(`${base}/api/v1/hosting${path}`, {
     method,

@@ -1,0 +1,31 @@
+name: Publish own apps
+
+# Po změně v public/apps publikuje naše aplikace na jejich subdomény.
+# Pull requesty workflow nespouštějí, takže se k tokenu nedostanou.
+on:
+  push:
+    branches: [main]
+    paths: ["public/apps/**", "app/lib/catalog.ts"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-apps
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node hosting/publish-own.mjs "$BEFORE"
+        env:
+          BEFORE: ${{ github.event.before }}
+          JETOAI_PUBLISH_TOKEN: ${{ secrets.JETOAI_PUBLISH_TOKEN }}

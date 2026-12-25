@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { collectFiles, createZip } from "../cli.mjs";
 import { planDns } from "../deploy.mjs";
+import { hostedSlugs, planPublish } from "../publish-own.mjs";
 
 const WEDOS = [
   { name: "@", type: "A", value: "76.76.21.21" },
@@ -54,4 +55,15 @@ test("sběr souborů vynechá skryté soubory a odmítne odkazy", async () => {
 test("ZIP je deterministický", () => {
   const files = [{ path: "index.html", data: Buffer.from("ahoj") }];
   assert.deepEqual(createZip(files), createZip(files));
+});
+
+test("automatické publikování bere jen změněné a zapnuté aplikace", () => {
+  const existing = new Map([["zmenena", "active"], ["stejna", "active"], ["vypnuta", "inactive"]]);
+  const plan = planPublish(["zmenena", "stejna", "vypnuta", "nova"], ["public/apps/zmenena/index.html", "public/apps/vypnuta/index.html", "public/apps/cizi/index.html", ""], existing);
+  assert.deepEqual(plan.map((p) => [p.slug, p.action]), [["zmenena", "publish"], ["stejna", "skip"], ["vypnuta", "skip"], ["nova", "create"]]);
+});
+
+test("hostované aplikace se čtou ze skutečného katalogu", async () => {
+  const slugs = hostedSlugs(await readFile(new URL("../../app/lib/catalog.ts", import.meta.url), "utf8"));
+  assert.ok(slugs.includes("rozpocet-domacnosti"));
 });
