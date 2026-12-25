@@ -193,17 +193,17 @@
   }
 
   async function copyText(text, message){
-    try{
-      if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); }
-      else {
-        const ta = document.createElement("textarea");
-        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-        document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
-      }
-      toast(message);
-    }catch(e){
-      toast("Kopírování se nepovedlo, vyber text ručně.");
+    let copied = false;
+    // V izolovaném rámu katalogu je Clipboard API zakázané, proto záložní cesta.
+    try{ await navigator.clipboard.writeText(text); copied = true; }catch(e){}
+    if(!copied){
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try{ copied = document.execCommand("copy"); }catch(e){}
+      ta.remove();
     }
+    toast(copied ? message : "Kopírování se nepovedlo, vyber text ručně.");
   }
   let toastTimer = null;
   function toast(message){
