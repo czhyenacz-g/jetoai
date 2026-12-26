@@ -191,6 +191,12 @@ pokaždé znovu.
 
 ---
 
+## Sociální sítě
+
+Sociální publikování vždy přes UCA Social. Nevytvářet vlastní publikační implementace ani nepožadovat lokální Facebook Page tokeny.
+
+Sdílejí se nově schválené aplikace z katalogu, nové verze ne. Zveřejněný obsah je schválený i pro sdílení, druhé schválení se nežádá. Starší obsah ani úpravy se nesdílejí. Výběr: `app/lib/social-items.ts`. Cestu volá hodinový cron `/api/cron/social`, výpadek UCA web neovlivní. Env: `UCA_SOCIAL_TOKEN`, `CRON_SECRET`. Popis: `docs/SOCIAL.md` v repozitáři `universal-content-api`.
+
 ## Konvence
 
 - **Tmavý theme**: `bg-gray-900 text-white` na body (v layout.tsx)

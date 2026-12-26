@@ -55,6 +55,8 @@ export type CatalogApp = {
     bio?: string;
   };
   publishedAt: string;
+  /** Nová verze už zveřejněné aplikace (na sociální sítě se znovu nesdílí). */
+  isRevision?: boolean;
   updatedAt: string;
   cover: CatalogImage;
   screenshots: CatalogImage[];

@@ -125,6 +125,7 @@ function mapRecord(record: UcaRecord): CatalogApp | null {
       bio: text(data.authorBio, 300) || undefined,
     },
     publishedAt: record.created_at?.slice(0, 10) ?? new Date().toISOString().slice(0, 10),
+    isRevision: Number(record.data?.revisionOf) > 0,
     updatedAt: record.updated_at?.slice(0, 10) ?? record.created_at?.slice(0, 10),
     cover: {
       src: coverUrl,
